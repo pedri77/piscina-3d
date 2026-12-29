@@ -1,0 +1,322 @@
+<!doctype html><html lang="es"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Piscina 10 × 3 · Atlas de obra</title>
+<style>
+*{box-sizing:border-box}body{margin:0;color:#153542;background:#f4f7f6;font:15px Arial,sans-serif}
+header,nav,.row,footer{display:flex;align-items:center;gap:12px}header{padding:18px 3vw;background:#102e39;color:white}header b{font-size:20px;letter-spacing:-.7px}small,em{font: bold 11px monospace;letter-spacing:1.4px;text-transform:uppercase}header small{margin-left:auto;color:#93e5da}
+main{display:grid;grid-template-columns:1fr 320px;min-height:calc(100dvh - 68px)}
+section{position:relative;min-width:0;background:radial-gradient(#bacdcd 0.8px,transparent 1px) 0 0/19px 19px,linear-gradient(155deg,#f9fbfa,#e3ecec);display:flex;flex-direction:column}
+nav{flex-wrap:wrap;gap:5px;padding:18px}button,select{cursor:pointer;background:white;border:1px solid #d5e0df;color:inherit;padding:11px 13px;border-radius:9px;font-weight:bold}button:hover{border-color:#008b86}button.active,#play{background:#096e71;color:white;border-color:transparent}
+#stage{flex:1;position:relative;min-height:340px}canvas{position:absolute;width:100%;height:100%;touch-action:none;cursor:grab}aside{background:white;padding:26px;border-left:1px solid #d9e3e3}h1{font-size:28px;letter-spacing:-1px;margin:9px 0 14px}p{line-height:1.52;color:#506874;font-size:14px}em{color:#087d79}hr{border:none;border-top:1px solid #e1e9e9;margin:21px 0}.row{justify-content:space-between;margin:12px 0}input{accent-color:#078d89;width:100%;cursor:pointer}#liters{font-size:27px;font-weight:bold;letter-spacing:-1px}footer{padding:14px 20px;flex-wrap:wrap;color:#597179;font-size:12px}footer span{margin-right:auto}#legend{line-height:1.9;font-size:13px}i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:8px}#play{flex:1}#steps{display:none;width:100%}#time{font-size:13px;color:#516872}
+@media(max-width:800px){main{display:block}section{height:60dvh;min-height:440px}#stage{min-height:220px}nav,footer{padding:8px;gap:4px}button{padding:9px;font-size:12px}aside{padding:19px}header small{font-size:9px}footer span{width:100%}header b{font-size:17px}}
+#motion{inset:0;pointer-events:none}
+#filterBox{border-radius:14px;padding:14px;background:#eaf5f3;margin:16px 0;font-size:13px}
+#filterBox .row{margin:0 0 10px}#pump{width:100%;background:#116761;color:white;border:0}
+#pump:disabled{background:#62777c;cursor:default}#pump.running{background:#903e28}
+#detail{line-height:1.55;margin-top:8px;font-variant-numeric:tabular-nums}
+#meter{width:100%;accent-color:#078d89}#filterBox select{padding:6px}
+@media(min-width:801px){section{position:sticky;top:0;height:calc(100dvh - 68px);min-height:510px}}
+</style>
+<header><svg width="35" height="30" viewBox="0 0 35 30" fill="none" stroke="#6ae2cf" stroke-width="2.5"><path d="M1 10L17 2 33 10 17 18Z M1 16L17 24 33 16 M1 22L17 30 33 22"/></svg><b>Atlas de obra</b><small>Piscina / 10 × 3 m</small></header>
+<main><section><nav id="views"></nav><div id="stage"><canvas id="model" aria-label="Maqueta 3D de piscina de obra" tabindex="0"></canvas><canvas id="motion" aria-hidden="true"></canvas></div>
+<footer><span>Arrastra para girar · Rueda para acercar</span><button id="minus">−</button><button id="plus">+</button><button id="topview">Planta</button><button id="home">Restaurar vista</button></footer></section>
+<aside><em id="num"></em><h1 id="title"></h1><select id="steps" aria-label="Fase de obra"></select><p id="desc"></p><div id="legend"></div>
+<div id="filterBox">
+<div class="row"><em>Filtración</em><b id="status" role="status"></b></div>
+<div class="row"><label for="rate">Caudal simulado</label><select id="rate"><option>6 m³/h</option><option selected>9 m³/h</option><option>12 m³/h</option></select></div>
+<button id="pump">Arrancar depuradora</button>
+<div id="detail"></div><progress id="meter" aria-label="Volumen equivalente recirculado" max="45" value="0"></progress>
+</div><div class="row"><em>Llenado</em><b id="pct"></b></div><div id="liters"></div>
+<input type="range" min="0" max="100" step=".1" value="100" id="level" aria-label="Porcentaje de llenado">
+<div class="row"><button id="play">▶ Ver llenado</button><button id="empty">Vaciar</button></div>
+<div class="row"><label for="flow">Caudal supuesto</label><select id="flow"><option>1 m³/h</option><option selected>3 m³/h</option><option>5 m³/h</option><option>10 m³/h</option></select></div>
+<div id="time"></div><hr><em>Modelo conceptual</em><p>Fondo plano · 30 m² · 1,50 m de agua. Caudales ilustrativos. Recircular 45 m³ no garantiza la calidad del agua. Espesores ilustrativos. No apto para ejecución de obra.</p></aside></main>
+<script>
+'use strict';
+const $=id=>document.getElementById(id),canvas=$('model'),ctx=canvas.getContext('2d'),{sin,cos,min,max,abs,PI,floor}=Math;
+const views=[
+['Conjunto','Piscina de obra','El vaso de 10 × 3 m queda enrasado con la terraza. La tapa gris da acceso a la depuradora enterrada. Abre Sección para ver bajo el pavimento.','18adbf Agua|d6c6ab Coronación de piedra|687e87 Registro técnico'],
+['Construcción','Fases de obra','',''],
+['Sección','Corte longitudinal','Se retira la mitad delantera para mostrar el fondo, el muro y el nivel del agua. El volumen indicado corresponde al vaso completo.','ac9076 Terreno|767e84 Grava y capa de limpieza|adb6b9 Hormigón armado|e59044 Impermeabilización|86d8db Mosaico'],
+['Circuito','Recirculación','Dos skimmers alimentan la bomba. El agua atraviesa el filtro y vuelve por tres boquillas al extremo opuesto. Las líneas blancas indican el sentido del flujo. Abre Depuradora para ver el filtro.','1482e6 Aspiración|ee7938 Retorno filtrado|187574 Bomba y filtro'],
+['Depuradora','Arqueta enterrada','Vista abierta sin tapa ni pared frontal. El colector conduce el agua al prefiltro y a la bomba. El trazo animado muestra el paso por el lecho filtrante y la salida central. La línea de lavado queda cerrada.','1482e6 Entrada|187574 Filtro|ee7938 Salida|875fa4 Lavado esquemático']];
+const phases=[['Excavación','Cajeado del terreno para el vaso y la cámara técnica.'],['Base','Lecho granular y hormigón de limpieza bajo la losa.'],['Armaduras','Parrillas y esperas representadas de forma esquemática, sin cálculo de acero.'],['Vaso','Losa y muros de hormigón. Se muestra la junta perimetral en la base.'],['Instalaciones','Skimmers, impulsiones y tuberías exteriores antes de cubrir el perímetro.'],['Impermeabilización','La capa naranja recubre fondo y paredes. Su espesor se exagera para distinguirla.'],['Revestimiento','Mosaico interior, piezas de coronación y escalera metálica.'],['Terraza','Pavimento exterior y cierre de la arqueta. Pulsa Ver llenado para empezar.']];
+let view=0,phase=2,yaw,pitch,zoom,level=1,playing=false,t=0,last=0;
+const overlay=$('motion'),ink=overlay.getContext('2d');
+let running=false,processed=0,clock=0,previous=0,loop=0,routes=[];
+let W,H,S,frame,zbuf,pix,base,depth,project,labels,dirty=true;
+const blue='1482e6',orange='ee7938',metal='dfe9eb',dark='344c57',teal='187574';
+// Proyección ortográfica y rasterización de triángulos con búfer de profundidad.
+function camera(){
+ let d=min(devicePixelRatio,1.8,Math.sqrt(1500000/(canvas.clientWidth*canvas.clientHeight)));
+ W=canvas.width=Math.round(canvas.clientWidth*d);H=canvas.height=Math.round(canvas.clientHeight*d);
+ frame=ctx.createImageData(W,H);pix=new Uint32Array(frame.data.buffer);zbuf=new Float32Array(W*H).fill(-100);
+ let close=view===4, a=cos(yaw),b=sin(yaw),c=cos(pitch),s=sin(pitch);
+ S=zoom*min(W/(close?4.65:16.5),H/(close?4.5:10.4));
+ project=([x,y,z])=>{x-=close?6.65:1.25;y-=.86;let v=x*b+z*a;return [W/2+S*(x*a-z*b),H/2+S*(s*v-c*y),c*v+s*y]};
+ labels=[];routes=[];overlay.width=W;overlay.height=H;
+}
+function tri(A,B,C,color,light,mat){
+ let [x,y,z]=A,u=B[0]-x,v=B[1]-y,m=C[0]-x,n=C[1]-y,D=u*n-v*m;
+ if(abs(D)<.001)return;
+ let l=max(0,Math.ceil(min(x,B[0],C[0]))),r=min(W-1,floor(max(x,B[0],C[0]))),bot=min(H-1,floor(max(y,B[1],C[1])));
+ let R=(color>>16)*light,G=((color>>8)&255)*light,F=(color&255)*light;
+ for(let j=max(0,Math.ceil(min(y,B[1],C[1])));j<=bot;j++){
+ for(let i=l,k=j*W+l;i<=r;i++,k++){
+ let h=((i-x)*n-(j-y)*m)/D,g=((j-y)*u-(i-x)*v)/D;
+ if(h<-.00001||g<-.00001||h+g>1.00001)continue;
+ let Z=z+h*(B[2]-z)+g*(C[2]-z);if(Z<=zbuf[k])continue;
+ zbuf[k]=Z;
+ let U=A[3]+h*(B[3]-A[3])+g*(C[3]-A[3]),V=A[4]+h*(B[4]-A[4])+g*(C[4]-A[4]);
+ let f=1+(((i*97^j*137^i*j*13)&255)/255-.5)*(mat===3?.27:.055);
+ if(mat===1||mat===2){
+ let q=mat===1?10:1.5, X=U*q+100,Y=V*q+100;
+ f*=((X%1)<.045||(Y%1)<.045)?(mat===1?1.19:.76):1+.07*sin(floor(X)*73+floor(Y)*32);
+ }
+ if(mat===4){
+ let w=sin(14*U+3*sin(7*V+t)+t)+sin(18*V+sin(11*U-t)*2)+.55*sin(31*U+19*V+t);
+ let shine=abs(w)<.14?25:0,old=pix[k];
+ f=.91+.065*w;
+ pix[k]=0xff000000|min(255,F*f+shine+((old>>16)&255)*.29)<<16|min(255,G*f+shine+((old>>8)&255)*.29)<<8|min(255,R*f+shine+(old&255)*.29);
+ }else pix[k]=0xff000000|min(255,F*f)<<16|min(255,G*f)<<8|min(255,R*f);
+ }}
+}
+function quad(p,q,r,s,col,k,mat=0){
+ let pts=[p,q,r,s].map(P=>[...project(P),P[0]+(p[0]===q[0]&&q[0]===r[0]?P[2]:0),p[1]===q[1]&&q[1]===r[1]?P[2]:P[1]]);
+ tri(pts[0],pts[1],pts[2],parseInt(col,16),k,mat);tri(pts[0],pts[2],pts[3],parseInt(col,16),k,mat)
+}
+function box(x,y,z,w,h,d,col,mat=0){
+ let a=x-w/2,b=x+w/2,c=y-h/2,e=y+h/2,f=z-d/2,g=z+d/2;
+ let X=sin(yaw)>0?b:a,Z=cos(yaw)>0?g:f;
+ quad([X,c,f],[X,e,f],[X,e,g],[X,c,g],col,.68,mat);
+ quad([a,c,Z],[b,c,Z],[b,e,Z],[a,e,Z],col,.84,mat);
+ quad([a,e,f],[b,e,f],[b,e,g],[a,e,g],col,1,mat)
+}
+function drum(x,y,z,r,h,col,r2=r){
+ let pt=(i,Y,R)=>[x+R*cos(i*PI/16),Y,z+R*sin(i*PI/16)];
+ for(let i=0;i<32;i++){
+ let a=pt(i,y+h,r2),b=pt(i+1,y+h,r2);
+ quad(pt(i,y,r),pt(i+1,y,r),b,a,col,.74+.21*cos(i*PI/16-2));
+ quad(a,b,[x,y+h,z],[x,y+h,z],col,1)
+ }}
+function pipe(col,r,...points){
+ if(col===blue||col===orange)routes.push([col,points]);
+ points.forEach(([x,y,z],i)=>{if(!i)return;let [a,b,c]=points[i-1];box((x+a)/2,(y+b)/2,(z+c)/2,abs(x-a)+r,abs(y-b)+r,abs(z-c)+r,col)})
+}
+function plant(open){
+ box(6.65,-.08,0,2.1,.16,2.5,'abb7bc');
+ box(6.65,.8,-1.19,2.1,1.6,.12,'b8c5c6');
+ if(view===4)box(7.64,.8,0,.12,1.6,2.3,"adbbbd");
+ if(!open){
+ for(let x of [5.66,7.64])box(x,.8,0,.12,1.6,2.3,'adbbbd');
+ box(6.65,.8,1.19,2.1,1.6,.12,'b8c5c6')
+ }
+ for(let z of [-.88,.88]){
+ box(5.14,1.48,z,.34,.23,.49,metal);box(4.96,1.48,z,.04,.14,.4,dark);
+ pipe(blue,.085,[4.96,1.48,z],[5.21,1.43,z],[5.21,.38,z],[6,.38,z],[6,.38,.38]);
+ box(5.89,.45,z,.17,.045,.06,'d94442')
+ }
+ pipe(blue,.09,[6,.38,.38],[6.32,.38,.38]);
+ box(6.38,.09,.38,.7,.15,.46,dark);box(6.46,.32,.38,.45,.32,.36,teal);
+ for(let i=0;i<6;i++)box(6.42+.047*i,.32,.38,.018,.35,.39,dark);
+ drum(6.17,.16,.38,.14,.36,teal);drum(6.17,.52,.38,.16,.055,metal);
+ drum(7.1,0,-.28,.34,.12,dark);drum(7.1,.12,-.28,.28,.18,teal,.43);
+ drum(7.1,.3,-.28,.43,.55,teal);drum(7.1,.85,-.28,.43,.19,teal,.2);
+ drum(7.1,.57,-.28,.44,.04,metal);drum(7.1,1.04,-.28,.17,.18,dark);
+ box(7.16,1.24,-.28,.33,.045,.05,dark);
+ pipe(blue,.08,[6.32,.38,.38],[6.32,1.12,.38],[6.32,1.12,-.28],[7.1,1.12,-.28]);
+ pipe('875fa4',.07,[7.1,1.12,-.28],[7.53,1.12,-.28],[7.53,.2,-.28],[7.53,.2,-1.4]);
+ pipe(orange,.085,[7.1,1.12,-.28],[7.1,1.12,-1.84],[-5.47,1.12,-1.84],[-5.47,1.12,1]);
+ for(let z of [-1,0,1]){
+ pipe(orange,.075,[-5.47,1.12,z],[-5,1.12,z]);box(-4.99,1.12,z,.04,.14,.14,metal);box(-4.96,1.12,z,.03,.075,.075,dark)}
+ if(view===4)labels.push([[6.35,.42,.38],'Bomba',-24,62],[[7.1,.8,-.28],'Filtro',54,30],[[7.1,1.22,-.28],'Válvula',0,-45]);
+}
+function scene(){
+ camera();
+ let cut=view===2,net=view===3,p=view===1?phase:7;
+ if(view===4){plant(true);return}
+ // El corte deja visible el semivaso posterior.
+ function slab(x,y,z,w,h,d,c,m){
+ let end=cut?min(0,z+d/2):z+d/2,start=z-d/2;
+ if(end>start)box(x,y,(start+end)/2,w,h,end-start,c,m)
+ }
+ function ring(a,b,r,y,h,c,m){
+ for(let side of [-1,1]){
+ slab(0,y,side*(b+r/2),2*a,h,r,c,m);
+ slab(side*(a+r/2),y,0,r,h,2*(b+r),c,m)
+ }}
+ if(!net){
+ slab(1.25,-.61,0,14.7,.32,5.6,'967860',3);
+ for(let j of [-1,1])slab(1.25,.57,2.41*j,14.7,2.04,.78,'b6997b',3);
+ slab(-5.9,.57,0,.4,2.04,4.04,'b6997b',3);
+ slab(8.2,.57,0,.8,2.04,4.04,'b6997b',3);
+ if(p>=1){slab(0,-.38,0,10.8,.14,3.8,'717e86',3);slab(0,-.285,0,10.7,.05,3.7,'c6c7be')}
+ if(p===2){
+ for(let y of [-.21,-.08]){
+ for(let x=-5.1;x<5.2;x+=.2)box(x,y,0,.021,.022,3.32,'87523b');
+ for(let z=-1.6;z<1.7;z+=.2)box(0,y,z,10.35,.023,.022,'945535')
+ }
+ for(let s of [-1,1]){
+ for(let x=-5.1;x<5.2;x+=.2)box(x,.66,s*1.63,.023,1.71,.023,'955236');
+ for(let z=-1.6;z<1.7;z+=.2)box(s*5.13,.66,z,.023,1.71,.023,'955236');
+ }
+ for(let y=.04;y<1.6;y+=.2)ring(5.14,1.64,.022,y,.022,'764736')
+ }
+ if(p>=3){
+ slab(0,-.15,0,10.52,.22,3.52,'abb4b6',3);ring(5.04,1.54,.22,.78,1.64,'abb4b6',3);ring(5.03,1.53,.24,.005,.033,dark)}
+ if(p>=5){slab(0,-.03,0,10.08,.02,3.08,'e59044');ring(5.02,1.52,.02,.79,1.62,'e59044')}
+ }
+ if(p>=4)plant(net||cut||p<7);
+ if(p>=6){
+ slab(0,-.01,0,10.04,.02,3.04,'93d6d9',1);
+ if(!net){
+ ring(5,1.5,.02,.8,1.6,'92dbdf',1);ring(5,1.5,.39,1.64,.08,'f3e7d0',2);
+ for(let x of [-4.3,-3.78]){
+ pipe(metal,.049,[x,.28,-1.24],[x,2.05,-1.24],[x,2.05,-1.71],[x,1.68,-1.71])
+ }
+ for(let y=.35;y<1.6;y+=.28)box(-4.04,y,-1.24,.54,.04,.12,'b5c8ce');
+ for(let x of [-3,3]){slab(x,.009,-.47,.24,.018,.24,metal);for(let i=-4;i<=4;i++)slab(x+i*.023,.022,-.47,.011,.01,.2,dark)}
+ }}
+ if(p===7&&!net){
+ for(let s of [-1,1])slab(0,.57,1.89*s,10.52,2.04,.26,"b6997b",3);
+ slab(-5.48,.57,0,.44,2.04,4.04,"b6997b",3);
+ for(let s of [-1,1])slab(0,1.63,s*2.345,10.78,.1,.91,'d6c9b5',2);
+ slab(-5.745,1.63,0,.71,.1,5.6,'d6c9b5',2);
+ slab(6.995,1.63,0,3.21,.1,5.6,'d6c9b5',2);
+ if(!cut){box(6.65,1.694,0,2.1,.028,2.5,'617782');box(6.65,1.714,0,2,.014,2.4,'879da4');box(6.65,1.73,.91,.36,.025,.065,dark)}
+ }
+ if(view===0)labels.push([[6.65,1.73,0],'Depuradora',12,-62],[[0,1.68,-1.56],'10,00 m',0,-52],[[-5,1.68,0],'3,00 m',-22,-52]);
+ if(net)labels.push([[5.1,1.48,-.88],'Skimmers',0,-45],[[-5,1.12,0],'Impulsión',0,-42]);
+ if(cut)labels.push([[0,-.15,0],'Losa',0,50],[[-5.16,.85,0],'Muro',-26,40])
+}
+function draw(){
+ if(dirty){scene();base=pix.slice();depth=zbuf.slice();dirty=false}
+ else{pix.set(base);zbuf.set(depth)}
+ if(view===0||view===2){
+ let h=1.5*level;
+ if(h>0)box(0,h/2,view===2?-.75:0,10,h,view===2?1.5:3,'069aae',4);
+ if(playing){
+ pipe('26727f',.075,[-5.8,1.8,-.79],[-4.53,1.8,-.79]);
+ for(let i=0;i<32;i++){
+ let u=i/32;box(-4.53+u*.44,1.8-(1.8-h)*u*u,-.79,.058,.12,.055,sin(i-t*20)>0?'b1faff':'48cde3')}
+ }}
+ ctx.putImageData(frame,0,0);
+ let ratio=W/canvas.clientWidth;
+ ctx.save();ctx.scale(ratio,ratio);ctx.font='bold 12px Arial';ctx.textAlign='center';
+ for(let [pt,txt,dx,dy] of labels){
+ let [x,y]=project(pt);x/=ratio;y/=ratio;
+ let w=ctx.measureText(txt).width+22,X=max(w/2,min(W/ratio-w/2,x+dx)),Y=max(15,min(H/ratio-15,y+dy));
+ if(x<0||x>W/ratio||y<0||y>H/ratio)continue;
+ ctx.strokeStyle='#28555e';ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(X,Y);ctx.stroke();ctx.fillStyle='#153943';ctx.beginPath();ctx.arc(x,y,3,0,7);ctx.fill();ctx.beginPath();ctx.roundRect(X-w/2,Y-13,w,26,6);ctx.fill();ctx.fillStyle='white';ctx.fillText(txt,X,Y+4)
+ }ctx.restore();motion()
+}
+// Trazos superpuestos en la proyección 3D. La línea de lavado permanece inactiva.
+function motion(){
+ ink.clearRect(0,0,W,H);
+ if(!running||view===1)return;
+ let d=W/canvas.clientWidth;
+ function trace(color,points,width,alpha=1){
+  ink.beginPath();
+  points.forEach((point,i)=>{
+   let [x,y]=project(point);
+   if(i)ink.lineTo(x,y);else ink.moveTo(x,y)
+  });
+  ink.globalAlpha=alpha;ink.strokeStyle='#'+color;ink.lineWidth=width*d;
+  ink.setLineDash([]);ink.stroke();
+  ink.strokeStyle='white';ink.lineWidth=width*d*.46;
+  ink.setLineDash([6*d,16*d]);ink.lineDashOffset=-clock*42*d;ink.stroke()
+ }
+ ink.save();ink.lineCap='round';
+ if(view===3||view===4){
+  for(let [color,path] of routes)trace(color,path,view===4?8:5);
+  if(view===4){
+   // Esquema interno del filtro, bajada por el lecho y salida central.
+   trace('075a65',[[7.1,1.12,-.28],[6.88,.93,-.28],[6.88,.28,-.28],[7.1,.22,-.28]],9);
+   trace(orange,[[7.1,.22,-.28],[7.1,1.12,-.28]],8)
+  }
+ }
+ if(view!==4){
+  let h=view===3?1.12:1.52;
+  for(let z of [-1,0,1]){
+   if(view===2&&z>0)continue;
+   trace('008d99',[[-4.95,h,z],[-3.8,h,z],[-2.2,h,z*.86]],5,.85)
+  }
+  for(let z of [-.88,.88]){
+   if(view===2&&z>0)continue;
+   trace(blue,[[3.1,h,z*.7],[4.2,h,z],[4.96,1.48,z]],5,.85)
+  }
+ }
+ ink.restore()
+}
+function panel(){
+ let q=parseFloat($('rate').value),ready=level===1&&!playing;
+ $('pump').disabled=!ready;
+ $('pump').className=running?'running':'';
+ $('pump').textContent=running?'■ Parar depuradora':processed?'▶ Reanudar depuradora':'▶ Arrancar depuradora';
+ let state=running?'En marcha':ready?'Parada':'Sin nivel';
+ if($('status').textContent!==state)$('status').textContent=state;
+ $('meter').value=min(45,processed);
+ $('meter').hidden=!ready;
+ let mins=Math.ceil(max(0,45-processed-1e-8)*60/q);
+ $('detail').textContent=!ready?'Completa el llenado al 100 % para arrancar.':processed.toFixed(1).replace('.',',')+' m³ recirculados · '+(mins?floor(mins/60)+' h '+mins%60+' min para 45 m³':'Volumen equivalente alcanzado')+' · 1 s = 1 h';
+}
+function circulate(now){
+ if(!running)return;
+ let dt=min(.12,(now-previous)/1000);previous=now;
+ let q=parseFloat($('rate').value);
+ processed+=dt*q;clock+=dt*q/9;
+ motion();panel();loop=requestAnimationFrame(circulate)
+}
+function stopPump(reset=false){
+ running=false;cancelAnimationFrame(loop);
+ if(reset){processed=0;clock=0}
+ motion();panel()
+}
+$('pump').onclick=()=>{
+ if(running)return stopPump();
+ if(level!==1||playing)return;
+ running=true;
+ if(view!==4&&view!==3)choose(3);
+ if(canvas.scrollIntoView&&window.innerWidth<=800)canvas.scrollIntoView({block:"center"});
+ previous=performance.now();panel();loop=requestAnimationFrame(circulate)
+};
+$('rate').onchange=panel;
+function info(){
+ if(level<1||playing)stopPump(true);else panel();
+ let q=parseFloat($('flow').value),minutes=Math.round(2700*(1-level)/q);
+ $('time').textContent='Agua '+(1.5*level).toFixed(2).replace('.',',')+' m · Faltan '+floor(minutes/60)+' h '+minutes%60+' min';
+ $('pct').textContent=Math.round(level*100)+' %';$('liters').textContent=Math.round(level*45000).toLocaleString('es-ES')+' L';
+ $('level').value=level*100;$('play').textContent=playing?'Ⅱ Pausar':level===1?'▶ Ver llenado':'▶ Llenar'
+}
+function refresh(){dirty=true;draw();info()}
+function home(){yaw=view===2?.18:view===4?-.48:.48;pitch=view===2?.36:view===3?.94:.68;zoom=1;refresh()}
+function choose(i){
+ playing=false;view=i;if(i===1)stopPump();
+ [...$('views').children].forEach((b,j)=>b.className=i===j?'active':'');
+ $('num').textContent='Vista 0'+(i+1)+' / 05';$('title').textContent=views[i][1];
+ $('steps').style.display=i===1?'block':'none';$('desc').textContent=i===1?phases[phase][1]:views[i][2];
+ $('legend').innerHTML=views[i][3].split('|').filter(Boolean).map(s=>'<i style="background:#'+s.slice(0,6)+'"></i>'+s.slice(7)+'<br>').join('');
+ home()
+}
+views.forEach(([name],i)=>{let b=document.createElement('button');b.textContent=name;b.onclick=()=>choose(i);$('views').append(b)});
+phases.forEach(([name],i)=>$('steps').add(new Option((i+1)+' · '+name,i)));$('steps').value=phase;
+$('steps').onchange=e=>{phase=+e.target.value;choose(1)};
+function water(){if(view!==0&&view!==2)choose(2)}
+$('level').oninput=e=>{let v=+e.target.value;water();playing=false;level=v/100;info();draw()};
+$('flow').onchange=info;
+$('empty').onclick=()=>{water();playing=false;level=0;info();draw()};
+function tick(now){
+ if(!playing)return;
+ let dt=min(.12,(now-last)/1000);last=now;t+=dt;level=min(1,level+dt*parseFloat($('flow').value)/45);
+ if(level>=1)playing=false;info();draw();if(playing)requestAnimationFrame(tick)
+}
+$('play').onclick=()=>{water();if(level>=1){level=0;stopPump(true)}playing=!playing;info();if(playing){last=performance.now();requestAnimationFrame(tick)}else draw()};
+$('home').onclick=home;$('topview').onclick=()=>{yaw=0;pitch=PI/2;refresh()};
+function scale(f){zoom=min(4,max(.55,zoom*f));refresh()}
+$('plus').onclick=()=>scale(1.2);$('minus').onclick=()=>scale(1/1.2);
+canvas.onwheel=e=>{e.preventDefault();scale(Math.exp(-e.deltaY*.0015))};
+let drag;
+canvas.onpointerdown=e=>{canvas.setPointerCapture(e.pointerId);drag=[e.clientX,e.clientY,yaw,pitch]};
+canvas.onpointermove=e=>{if(drag){yaw=drag[2]-(e.clientX-drag[0])*.009;pitch=max(.05,min(PI/2,drag[3]+(e.clientY-drag[1])*.009));refresh()}};
+canvas.onlostpointercapture=()=>drag=null;
+window.onresize=refresh;choose(0)
+</script></html>
