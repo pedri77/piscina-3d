@@ -1,107 +1,179 @@
-<!doctype html><html lang="es"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Piscina 10 × 3 · Atlas de obra</title>
+<!doctype html><html lang="es"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cala · Piscina 10 × 3</title>
 <style>
-*{box-sizing:border-box}body{margin:0;color:#153542;background:#f4f7f6;font:15px Arial,sans-serif}
-header,nav,.row,footer{display:flex;align-items:center;gap:12px}header{padding:18px 3vw;background:#102e39;color:white}header b{font-size:20px;letter-spacing:-.7px}small,em{font: bold 11px monospace;letter-spacing:1.4px;text-transform:uppercase}header small{margin-left:auto;color:#93e5da}
-main{display:grid;grid-template-columns:1fr 320px;min-height:calc(100dvh - 68px)}
-section{position:relative;min-width:0;background:radial-gradient(#bacdcd 0.8px,transparent 1px) 0 0/19px 19px,linear-gradient(155deg,#f9fbfa,#e3ecec);display:flex;flex-direction:column}
-nav{flex-wrap:wrap;gap:5px;padding:18px}button,select{cursor:pointer;background:white;border:1px solid #d5e0df;color:inherit;padding:11px 13px;border-radius:9px;font-weight:bold}button:hover{border-color:#008b86}button.active,#play{background:#096e71;color:white;border-color:transparent}
-#stage{flex:1;position:relative;min-height:340px}canvas{position:absolute;width:100%;height:100%;touch-action:none;cursor:grab}aside{background:white;padding:26px;border-left:1px solid #d9e3e3}h1{font-size:28px;letter-spacing:-1px;margin:9px 0 14px}p{line-height:1.52;color:#506874;font-size:14px}em{color:#087d79}hr{border:none;border-top:1px solid #e1e9e9;margin:21px 0}.row{justify-content:space-between;margin:12px 0}input{accent-color:#078d89;width:100%;cursor:pointer}#liters{font-size:27px;font-weight:bold;letter-spacing:-1px}footer{padding:14px 20px;flex-wrap:wrap;color:#597179;font-size:12px}footer span{margin-right:auto}#legend{line-height:1.9;font-size:13px}i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:8px}#play{flex:1}#steps{display:none;width:100%}#time{font-size:13px;color:#516872}
-@media(max-width:800px){main{display:block}section{height:60dvh;min-height:440px}#stage{min-height:220px}nav,footer{padding:8px;gap:4px}button{padding:9px;font-size:12px}aside{padding:19px}header small{font-size:9px}footer span{width:100%}header b{font-size:17px}}
-#motion{inset:0;pointer-events:none}
-#filterBox{border-radius:14px;padding:14px;background:#eaf5f3;margin:16px 0;font-size:13px}
-#filterBox .row{margin:0 0 10px}#pump{width:100%;background:#116761;color:white;border:0}
-#pump:disabled{background:#62777c;cursor:default}#pump.running{background:#903e28}
-#detail{line-height:1.55;margin-top:8px;font-variant-numeric:tabular-nums}
-#meter{width:100%;accent-color:#078d89}#filterBox select{padding:6px}
-@media(min-width:801px){section{position:sticky;top:0;height:calc(100dvh - 68px);min-height:510px}}
+*{box-sizing:border-box}body{margin:0;--ink:#123638;--paper:#ffffffed;--line:#85999448;--accent:#00776a;color:var(--ink);font:14px Arial,sans-serif;background:radial-gradient(ellipse at 42% 38%,#fffdf4,#e2e8df 68%,#cedad5);height:100dvh;display:flex;flex-direction:column}
+body.dark{--ink:#f2fcff;--paper:#112b39ed;--accent:#80ebdd;background:radial-gradient(ellipse at 50% 50%,#254559,#07101f)}
+header,nav,footer,.row,.tools,.brand,.panel{display:flex;align-items:center;gap:8px}header{justify-content:space-between;padding:15px 3%;border-bottom:1px solid var(--line);background:var(--paper)}.brand{font-size:23px;letter-spacing:4px;font-weight:bold}.brand svg{color:var(--accent)}
+button,select,a{font:600 13px Arial;color:inherit;background:transparent;border:0;border-radius:12px;padding:12px;cursor:pointer;text-decoration:none}button:hover,a:hover,select{background:#6088801a}button:focus-visible{outline:2px solid #ec8c48}button.on,.go{background:#0b4948;color:white}.dark button.on,.dark .go{background:#8ee4d7;color:#12383a}.go:disabled{opacity:.55;cursor:default}
+main{flex:1;position:relative;min-height:320px;overflow:hidden}canvas{width:100%;height:100%;position:absolute;touch-action:none;cursor:grab}canvas:active{cursor:grabbing}
+article{position:absolute;top:5%;left:3%;pointer-events:none;max-width:340px}small{font:bold 11px monospace;letter-spacing:1.6px;color:var(--accent);text-transform:uppercase}
+h1{font:normal clamp(27px,3vw,49px) Georgia;letter-spacing:-1.6px;margin:6px 0}article div{line-height:1.45;font-size:13px}article select{pointer-events:auto;background:var(--paper);margin:7px 0}
+.tools{flex-direction:column;position:absolute;right:2%;top:50%;transform:translateY(-50%);background:var(--paper);padding:4px;border-radius:18px;gap:1px}.tools button{font-size:19px;width:42px}
+#key{position:absolute;bottom:15px;left:3%;font-size:12px;pointer-events:none;background:var(--paper);padding:9px 14px;border-radius:30px}
+#tags{position:absolute;inset:0;pointer-events:none}.tag{position:absolute;transform:translate(-50%,-100%);background:#102e36ed;color:white;border-radius:7px;padding:6px 9px;font:12px monospace;white-space:nowrap;box-shadow:0 3px 15px #16302a26}
+.tag:after{content:'';position:absolute;top:100%;left:50%;height:22px;border-left:1px solid #567b81}
+footer{margin:0 3% 12px;border-radius:23px;padding:19px 24px;box-shadow:0 14px 36px #19353512;background:var(--paper);gap:24px} .panel{flex:1;min-width:0;display:block}.panel+.panel{border-left:1px solid var(--line);padding-left:24px}.row{justify-content:space-between;flex-wrap:wrap}strong{font-size:21px;letter-spacing:-.7px}input{width:100%;accent-color:#078d84;margin:11px 0}progress{width:100%;height:6px;accent-color:#048e80;margin:12px 0}#note{font-size:12px;text-align:center;padding:0 6px 11px}#note a{font-size:12px;padding:3px;text-decoration:underline}select{padding:9px}option{background:white;color:#123638}#boot{position:absolute;inset:0;background:#e8eee8;color:#144446;display:grid;place-content:center;text-align:center;z-index:5}#boot[hidden],[hidden]{display:none!important}
+@media(max-width:850px){header{flex-wrap:wrap;padding:6px 3%}.brand{font-size:18px}nav{width:100%;order:3;gap:0;justify-content:space-between}button,a,select{font-size:11px;padding:9px 6px}article{top:9px;max-width:90%}article div{font-size:11px}h1{margin:2px 0;font-size:26px}small{font-size:10px}.tools{flex-direction:row;bottom:4px;top:auto;transform:none}.tools button{font-size:15px;width:30px}#key{bottom:4px;font-size:10px;max-width:50%;padding:6px}.tag{font-size:9px;padding:4px}footer{padding:10px 12px;gap:10px;margin:4px 2%;flex-direction:column}.panel{width:100%}.panel+.panel{padding:9px 0 0;border-left:none;border-top:1px solid var(--line)}.row{font-size:11px;gap:4px}strong{font-size:17px}progress,input{margin:5px 0}#note,#note a{font-size:10px}main{min-height:360px}}
 </style>
-<header><svg width="35" height="30" viewBox="0 0 35 30" fill="none" stroke="#6ae2cf" stroke-width="2.5"><path d="M1 10L17 2 33 10 17 18Z M1 16L17 24 33 16 M1 22L17 30 33 22"/></svg><b>Atlas de obra</b><small>Piscina / 10 × 3 m</small></header>
-<main><section><nav id="views"></nav><div id="stage"><canvas id="model" aria-label="Maqueta 3D de piscina de obra" tabindex="0"></canvas><canvas id="motion" aria-hidden="true"></canvas></div>
-<footer><span>Arrastra para girar · Rueda para acercar</span><button id="minus">−</button><button id="plus">+</button><button id="topview">Planta</button><button id="home">Restaurar vista</button></footer></section>
-<aside><em id="num"></em><h1 id="title"></h1><select id="steps" aria-label="Fase de obra"></select><p id="desc"></p><div id="legend"></div>
-<div id="filterBox">
-<div class="row"><em>Filtración</em><b id="status" role="status"></b></div>
-<div class="row"><label for="rate">Caudal simulado</label><select id="rate"><option>6 m³/h</option><option selected>9 m³/h</option><option>12 m³/h</option></select></div>
-<button id="pump">Arrancar depuradora</button>
-<div id="detail"></div><progress id="meter" aria-label="Volumen equivalente recirculado" max="45" value="0"></progress>
-</div><div class="row"><em>Llenado</em><b id="pct"></b></div><div id="liters"></div>
-<input type="range" min="0" max="100" step=".1" value="100" id="level" aria-label="Porcentaje de llenado">
-<div class="row"><button id="play">▶ Ver llenado</button><button id="empty">Vaciar</button></div>
-<div class="row"><label for="flow">Caudal supuesto</label><select id="flow"><option>1 m³/h</option><option selected>3 m³/h</option><option>5 m³/h</option><option>10 m³/h</option></select></div>
-<div id="time"></div><hr><em>Modelo conceptual</em><p>Fondo plano · 30 m² · 1,50 m de agua. Caudales ilustrativos. Recircular 45 m³ no garantiza la calidad del agua. Espesores ilustrativos. No apto para ejecución de obra.</p></aside></main>
-<script>
-'use strict';
-const $=id=>document.getElementById(id),canvas=$('model'),ctx=canvas.getContext('2d'),{sin,cos,min,max,abs,PI,floor}=Math;
-const views=[
-['Conjunto','Piscina de obra','El vaso de 10 × 3 m queda enrasado con la terraza. La tapa gris da acceso a la depuradora enterrada. Abre Sección para ver bajo el pavimento.','18adbf Agua|d6c6ab Coronación de piedra|687e87 Registro técnico'],
-['Construcción','Fases de obra','',''],
-['Sección','Corte longitudinal','Se retira la mitad delantera para mostrar el fondo, el muro y el nivel del agua. El volumen indicado corresponde al vaso completo.','ac9076 Terreno|767e84 Grava y capa de limpieza|adb6b9 Hormigón armado|e59044 Impermeabilización|86d8db Mosaico'],
-['Circuito','Recirculación','Dos skimmers alimentan la bomba. El agua atraviesa el filtro y vuelve por tres boquillas al extremo opuesto. Las líneas blancas indican el sentido del flujo. Abre Depuradora para ver el filtro.','1482e6 Aspiración|ee7938 Retorno filtrado|187574 Bomba y filtro'],
-['Depuradora','Arqueta enterrada','Vista abierta sin tapa ni pared frontal. El colector conduce el agua al prefiltro y a la bomba. El trazo animado muestra el paso por el lecho filtrante y la salida central. La línea de lavado queda cerrada.','1482e6 Entrada|187574 Filtro|ee7938 Salida|875fa4 Lavado esquemático']];
-const phases=[['Excavación','Cajeado del terreno para el vaso y la cámara técnica.'],['Base','Lecho granular y hormigón de limpieza bajo la losa.'],['Armaduras','Parrillas y esperas representadas de forma esquemática, sin cálculo de acero.'],['Vaso','Losa y muros de hormigón. Se muestra la junta perimetral en la base.'],['Instalaciones','Skimmers, impulsiones y tuberías exteriores antes de cubrir el perímetro.'],['Impermeabilización','La capa naranja recubre fondo y paredes. Su espesor se exagera para distinguirla.'],['Revestimiento','Mosaico interior, piezas de coronación y escalera metálica.'],['Terraza','Pavimento exterior y cierre de la arqueta. Pulsa Ver llenado para empezar.']];
-let view=0,phase=2,yaw,pitch,zoom,level=1,playing=false,t=0,last=0;
-const overlay=$('motion'),ink=overlay.getContext('2d');
-let running=false,processed=0,clock=0,previous=0,loop=0,routes=[];
-let W,H,S,frame,zbuf,pix,base,depth,project,labels,dirty=true;
-const blue='1482e6',orange='ee7938',metal='dfe9eb',dark='344c57',teal='187574';
-// Proyección ortográfica y rasterización de triángulos con búfer de profundidad.
-function camera(){
- let d=min(devicePixelRatio,1.8,Math.sqrt(1500000/(canvas.clientWidth*canvas.clientHeight)));
- W=canvas.width=Math.round(canvas.clientWidth*d);H=canvas.height=Math.round(canvas.clientHeight*d);
- frame=ctx.createImageData(W,H);pix=new Uint32Array(frame.data.buffer);zbuf=new Float32Array(W*H).fill(-100);
- let close=view===4, a=cos(yaw),b=sin(yaw),c=cos(pitch),s=sin(pitch);
- S=zoom*min(W/(close?4.65:16.5),H/(close?4.5:10.4));
- project=([x,y,z])=>{x-=close?6.65:1.25;y-=.86;let v=x*b+z*a;return [W/2+S*(x*a-z*b),H/2+S*(s*v-c*y),c*v+s*y]};
- labels=[];routes=[];overlay.width=W;overlay.height=H;
-}
-function tri(A,B,C,color,light,mat){
- let [x,y,z]=A,u=B[0]-x,v=B[1]-y,m=C[0]-x,n=C[1]-y,D=u*n-v*m;
- if(abs(D)<.001)return;
- let l=max(0,Math.ceil(min(x,B[0],C[0]))),r=min(W-1,floor(max(x,B[0],C[0]))),bot=min(H-1,floor(max(y,B[1],C[1])));
- let R=(color>>16)*light,G=((color>>8)&255)*light,F=(color&255)*light;
- for(let j=max(0,Math.ceil(min(y,B[1],C[1])));j<=bot;j++){
- for(let i=l,k=j*W+l;i<=r;i++,k++){
- let h=((i-x)*n-(j-y)*m)/D,g=((j-y)*u-(i-x)*v)/D;
- if(h<-.00001||g<-.00001||h+g>1.00001)continue;
- let Z=z+h*(B[2]-z)+g*(C[2]-z);if(Z<=zbuf[k])continue;
- zbuf[k]=Z;
- let U=A[3]+h*(B[3]-A[3])+g*(C[3]-A[3]),V=A[4]+h*(B[4]-A[4])+g*(C[4]-A[4]);
- let f=1+(((i*97^j*137^i*j*13)&255)/255-.5)*(mat===3?.27:.055);
- if(mat===1||mat===2){
- let q=mat===1?10:1.5, X=U*q+100,Y=V*q+100;
- f*=((X%1)<.045||(Y%1)<.045)?(mat===1?1.19:.76):1+.07*sin(floor(X)*73+floor(Y)*32);
+<header><div class="brand"><svg width="35" height="31" viewBox="0 0 35 31" fill="none" stroke="currentColor" stroke-width="2.6"><path d="M1 11 Q9 -4 17 10T34 10M1 18 Q9 3 17 17T34 17M1 25 Q9 10 17 24T34 24"/></svg>CALA</div><nav id="tabs"></nav><div><button id="tour">⟳ Órbita</button><button id="light">☾ Noche</button></div></header>
+<main id="stage"><canvas id="world" aria-label="Piscina tridimensional"></canvas><div id="tags"></div>
+<article><small id="number"></small><h1 id="heading"></h1><select id="steps" aria-label="Etapa de construcción" hidden></select><div id="desc"></div></article>
+<div class="tools"><button id="plus" title="Acercar">＋</button><button id="minus" title="Alejar">−</button><button id="top" title="Planta">⊞</button><button id="reset" title="Vista inicial">⌂</button><button id="mark" title="Mostrar u ocultar etiquetas">⌖</button></div>
+<div id="key"></div></main>
+<footer><div class="panel"><div class="row"><small>Llenado · <span id="pct"></span></small><strong id="volume"></strong><select id="flow" aria-label="Caudal de aporte"><option>1 m³/h</option><option selected>3 m³/h</option><option>5 m³/h</option><option>10 m³/h</option></select></div>
+<input id="level" type="range" min="0" max="1000" value="1000" aria-label="Nivel del agua">
+<div class="row"><span id="time"></span><div><button id="empty">Vaciar</button> <button class="go" id="play">▶ Ver llenado</button></div></div></div>
+<div class="panel"><div class="row"><small id="status"></small><strong id="amount"></strong><select id="rate" aria-label="Caudal de filtración"><option>6 m³/h</option><option selected>9 m³/h</option><option>12 m³/h</option></select></div>
+<progress id="meter" aria-label="Volumen equivalente recirculado" max="45" value="0"></progress>
+<div class="row"><span id="detail"></span><button class="go" id="pump">▶ Arrancar depuradora</button></div></div></footer>
+<div id="note">Modelo conceptual · 1 s = 1 h simulada · Sin cálculo de obra ni de calidad del agua · <a href="clasico.html">Visor clásico</a></div>
+<div id="boot"><h1 id="msg">Preparando la piscina…</h1><a href="clasico.html">Abrir visor clásico →</a></div>
+<script type="module">
+const $=id=>document.getElementById(id);
+async function start(){
+ const T=await import('https://cdn.jsdelivr.net/npm/three@0.160.1/build/three.module.js').catch(()=>import('https://unpkg.com/three@0.160.1/build/three.module.js'));
+ const canvas=$('world'),stage=$('stage'),gl=canvas.getContext('webgl2',{antialias:true,alpha:true}),renderer=gl?new T.WebGLRenderer({canvas,context:gl,antialias:true,alpha:true}):software();
+ if(!gl)$('note').prepend('Three.js · Modo compatible · ');
+ // Rasterizador compatible con la misma escena de Three.js en equipos sin WebGL.
+ function software(){
+  let ctx=canvas.getContext('2d'),W,H,frame,pixels,base,z,depth,previous='',shadow=new Float32Array(768*768),oldGroup;
+  function setSize(w,h){
+   let ratio=Math.min(devicePixelRatio,1.5,Math.sqrt(1050000/(w*h)));
+   W=canvas.width=Math.floor(w*ratio);H=canvas.height=Math.floor(h*ratio);
+   frame=ctx.createImageData(W,H);pixels=new Uint32Array(frame.data.buffer);z=new Float32Array(W*H);previous=''
+  }
+  function paint(obj,lightPass){
+   let geo=obj.geometry,pos=geo.attributes.position,uv=geo.attributes.uv,mat=obj.material;
+   let points=[],tex=mat.map,kind=mat.userData.kind||0,idx=geo.index.array;
+   let width=lightPass?768:W,height=lightPass?768:H,buf=lightPass?shadow:z;
+   let rgb=mat.color?.getHex()??0,R=rgb>>16,G=rgb>>8&255,B=rgb&255,wet=mat===aqua||mat===sideMat;
+   for(let j=0;j<pos.count;j++){
+    let world=V().fromBufferAttribute(pos,j).applyMatrix4(obj.matrixWorld),{x,y,z}=world;
+    let a=384+(x+y*6/11)*36,b=384+(z-y*5/11)*36;
+    let p=lightPass?null:world.clone().project(camera);
+    points.push({x:lightPass?a:(1+p.x)*W/2,y:lightPass?b:(1-p.y)*H/2,d:lightPass?y:-p.z,a,b,X:x,Y:y,Z:z,u:uv.getX(j),v:uv.getY(j)})
+   }
+   for(let j=0;j<idx.length;j+=3){
+    let A=points[idx[j]],B1=points[idx[j+1]],C=points[idx[j+2]];
+    let U=B1.x-A.x,V1=B1.y-A.y,M=C.x-A.x,N=C.y-A.y,D=U*N-M*V1;
+    if(abs(D)<.001||(!lightPass&&(A.d>1||B1.d>1||C.d>1||D>0&&mat.side!==T.DoubleSide)))continue;
+    let left=max(0,Math.ceil(min(A.x,B1.x,C.x))),right=min(width-1,Math.floor(max(A.x,B1.x,C.x))),bottom=min(height-1,Math.floor(max(A.y,B1.y,C.y)));
+    let normal=V(B1.X-A.X,B1.Y-A.Y,B1.Z-A.Z).cross(V(C.X-A.X,C.Y-A.Y,C.Z-A.Z)).normalize();
+    let sunlit=max(0,(-6*normal.x+11*normal.y+5*normal.z)/13.5);
+    for(let y=max(0,Math.ceil(min(A.y,B1.y,C.y)));y<=bottom;y++)for(let x=left,k=left+y*width;x<=right;x++,k++){
+     let f=((x-A.x)*N-(y-A.y)*M)/D,g=((y-A.y)*U-(x-A.x)*V1)/D,h=1-f-g;
+     if(f<-.00001||g<-.00001||h<-.00001)continue;
+     let d=A.d*h+B1.d*f+C.d*g;if(d<=buf[k])continue;
+     buf[k]=d;if(lightPass)continue;
+     let Y=A.Y*h+B1.Y*f+C.Y*g,X=A.X*h+B1.X*f+C.X*g,Z=A.Z*h+B1.Z*f+C.Z*g;
+     if(wet){
+      let t=elapsed*.87,m=sin(8*X+sin(11*Z+t)+t)+.67*sin(16*Z-t+cos(X*9+t))+.26*sin(28*X+25*Z+t);
+      let shine=22*m+35*Math.pow(1-abs(sin(m*1.7)),6),old=pixels[k],q=night?.48:1;
+      if(night)shine+=110*Math.exp(-1.5*Math.hypot(X-3*Math.round(X/3),Z+1.43));
+      if(running)shine+=24*sin(Math.hypot(X+5,Z-Math.round(Z))*25-6*t)*Math.exp(-abs(X+5));
+      pixels[k]=0xff000000|min(255,132*q+shine+(old>>16&255)*.33)<<16|min(255,118*q+shine+(old>>8&255)*.33)<<8|max(0,shine*.48+(old&255)*.25);
+      continue
+     }
+     let a=Math.round(A.a*h+B1.a*f+C.a*g),b=Math.round(A.b*h+B1.b*f+C.b*g),sh=shadow[a+b*768]-Y>.065;
+     if(mat===shadowMat){
+      let dx=max(0,abs(X-(view===4?6.65:1.25))-(view===4?1.05:7.35)),dz=max(0,abs(Z+(view===0?1.2:0))-(view===4?1.25:view===0?4:2.8));
+      let alpha=(view===3?0:64*Math.exp(-4*Math.hypot(dx,dz)))+(sh&&a>=0&&a<768&&b>=0&&b<768?25:0);
+      pixels[k]=alpha<<24|0x222e17;continue
+     }
+     let brightness=.63+.12*normal.y+(sh?0:.32*sunlit);
+     if(tex){
+      let u=A.u*h+B1.u*f+C.u*g,v=A.v*h+B1.v*f+C.v*g,n=kind===1?10:2;
+      brightness*=1+(((x*133^y*17^x*y*13)&255)/255-.5)*(kind===3?.24:.055);
+      if(kind!==3){
+       brightness*=1-.045*abs(sin(Math.floor(u*n)*37+Math.floor(v*n)*71));
+       if(u*n%1<.026||v*n%1<.026)brightness*=kind===1?1.15:.77
+      }
+     }
+     let lamp=night&&kind===1?100*Math.exp(-1.3*Math.hypot(X-3*Math.round(X/3),Z+1.4)):0;
+     if(night)brightness*=.47;
+     pixels[k]=mat===glow?0xfffffffa:0xff000000|min(255,B*brightness*(night?1.42:1)+lamp)<<16|min(255,G*brightness*(night?1.16:1)+lamp)<<8|min(255,R*brightness)
+    }
+   }
+  }
+  function render(){
+   group.updateMatrixWorld();let key=[angle,tilt,zoom,night,W,H].join();
+   let stat=o=>o.geometry&&o!==water&&o!==side&&o!==stream&&!o.userData.dot;
+   if(oldGroup!==group){
+    shadow.fill(-100);group.children.forEach(o=>{if(stat(o)&&o.castShadow)paint(o,true)});oldGroup=group;previous=''
+   }
+   if(previous!==key){
+    z.fill(-2);pixels.fill(0);group.children.forEach(o=>{if(stat(o))paint(o,false)});base=pixels.slice();depth=z.slice();previous=key
+   }else{pixels.set(base);z.set(depth)}
+   if(stream?.visible)paint(stream,false);
+   if(water?.visible)paint(water,false);
+   if(side?.visible)paint(side,false);
+   ctx.putImageData(frame,0,0);
+   if(running)for(let {dots} of routes)for(let dot of dots){
+    let p=dot.position.clone().project(camera);if(view===4&&dot.position.z < -1.2)continue;
+    ctx.beginPath();ctx.arc((p.x+1)*W/2,(1-p.y)*H/2,max(2,W*.0028),0,PI*2);ctx.fillStyle='#edffff';ctx.strokeStyle='#2aa9ae';ctx.fill();ctx.stroke()
+   }
+  }
+  return {setSize,render,setPixelRatio(){},shadowMap:{}}
  }
- if(mat===4){
- let w=sin(14*U+3*sin(7*V+t)+t)+sin(18*V+sin(11*U-t)*2)+.55*sin(31*U+19*V+t);
- let shine=abs(w)<.14?25:0,old=pix[k];
- f=.91+.065*w;
- pix[k]=0xff000000|min(255,F*f+shine+((old>>16)&255)*.29)<<16|min(255,G*f+shine+((old>>8)&255)*.29)<<8|min(255,R*f+shine+(old&255)*.29);
- }else pix[k]=0xff000000|min(255,F*f)<<16|min(255,G*f)<<8|min(255,R*f);
- }}
-}
-function quad(p,q,r,s,col,k,mat=0){
- let pts=[p,q,r,s].map(P=>[...project(P),P[0]+(p[0]===q[0]&&q[0]===r[0]?P[2]:0),p[1]===q[1]&&q[1]===r[1]?P[2]:P[1]]);
- tri(pts[0],pts[1],pts[2],parseInt(col,16),k,mat);tri(pts[0],pts[2],pts[3],parseInt(col,16),k,mat)
-}
-function box(x,y,z,w,h,d,col,mat=0){
- let a=x-w/2,b=x+w/2,c=y-h/2,e=y+h/2,f=z-d/2,g=z+d/2;
- let X=sin(yaw)>0?b:a,Z=cos(yaw)>0?g:f;
- quad([X,c,f],[X,e,f],[X,e,g],[X,c,g],col,.68,mat);
- quad([a,c,Z],[b,c,Z],[b,e,Z],[a,e,Z],col,.84,mat);
- quad([a,e,f],[b,e,f],[b,e,g],[a,e,g],col,1,mat)
-}
-function drum(x,y,z,r,h,col,r2=r){
- let pt=(i,Y,R)=>[x+R*cos(i*PI/16),Y,z+R*sin(i*PI/16)];
- for(let i=0;i<32;i++){
- let a=pt(i,y+h,r2),b=pt(i+1,y+h,r2);
- quad(pt(i,y,r),pt(i+1,y,r),b,a,col,.74+.21*cos(i*PI/16-2));
- quad(a,b,[x,y+h,z],[x,y+h,z],col,1)
- }}
-function pipe(col,r,...points){
- if(col===blue||col===orange)routes.push([col,points]);
- points.forEach(([x,y,z],i)=>{if(!i)return;let [a,b,c]=points[i-1];box((x+a)/2,(y+b)/2,(z+c)/2,abs(x-a)+r,abs(y-b)+r,abs(z-c)+r,col)})
-}
+
+ renderer.shadowMap.autoUpdate=false;renderer.shadowMap.enabled=true;renderer.shadowMap.type=T.PCFSoftShadowMap;
+ const root=new T.Scene(),camera=new T.PerspectiveCamera(33,1,.05,160),V=(...v)=>new T.Vector3(...v),sun=new T.DirectionalLight(0xffefd4,2.1),sky=new T.HemisphereLight(0xe9f7ff,0xd3c3b0,1.8);
+ sun.position.set(-6,11,5);sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);
+ Object.assign(sun.shadow.camera,{left:-11,right:11,bottom:-11,top:11,near:.1,far:35});sun.shadow.normalBias=.018;sun.shadow.bias=-.00015;root.add(sun,sky);
+ const {sin,cos,PI,max,min,abs}=Math;
+ let group,labels=[],routes=[],view=0,phase=2,night=false,spin=false,markers=true,level=1,playing=false,running=false,processed=0,elapsed=0,angle=.47,tilt=.64,zoom=1,water,side,stream,lights=[],seed=7;
+ const blue='1482e6',orange='ee7938',metal='dfe9eb',dark='344c57',teal='187574';
+ const rand=()=>((seed=seed*16807%2147483647)/2147483647);
+ const cache=new Map();
+ function material(col,kind=0){
+  let key=col+':'+kind;if(cache.has(key))return cache.get(key);
+  let mat=new T.MeshStandardMaterial({color:'#'+col,roughness:col===metal?.23:.77,metalness:col===metal?.42:.03});
+  if(kind){
+   let c=document.createElement('canvas');c.width=c.height=512;let g=c.getContext('2d');
+   g.fillStyle='white';g.fillRect(0,0,512,512);
+   let count=kind===1?10:kind===2?2:1,sz=512/count;
+   for(let x=0;x<512;x+=sz)for(let y=0;y<512;y+=sz){
+    let a=rand()*(kind===1?.26:.09);
+    g.fillStyle='rgba(12,48,53,'+a+')';g.fillRect(x,y,sz,sz);
+    if(kind!==3){g.strokeStyle=kind===1?'#ffffffbb':'#63584588';g.lineWidth=kind===1?2:1.8;g.strokeRect(x,y,sz,sz)}
+   }
+   for(let i=0;i<32000;i++){g.fillStyle='rgba(60,40,18,'+rand()*(kind===3?.48:.12)+')';g.fillRect(rand()*512,rand()*512,rand()*3,rand()*3)}
+   mat.userData.kind=kind;mat.map=new T.CanvasTexture(c);mat.map.wrapS=mat.map.wrapT=T.RepeatWrapping;mat.map.colorSpace=T.SRGBColorSpace;
+  }
+  cache.set(key,mat);return mat
+ }
+ function mesh(geo,mat,x,y,z){
+  let o=new T.Mesh(geo,mat);o.position.set(x,y,z);o.castShadow=o.receiveShadow=true;group.add(o);return o
+ }
+ function box(x,y,z,w,h,d,c,k=0){
+  let geo=new T.BoxGeometry(w,h,d);
+  if(k){let uv=geo.attributes.uv;for(let i=0;i<24;i++)uv.setXY(i,uv.getX(i)*(i<8?d:w),uv.getY(i)*(i>=8&&i<16?d:h))}
+  return mesh(geo,material(c,k),x,y,z)
+ }
+ function drum(x,y,z,r,h,c,r2=r){return mesh(new T.CylinderGeometry(r2,r,h,40),material(c),x,y+h/2,z)}
+ function ball(x,y,z,a,b,c,col){
+  let o=mesh(new T.SphereGeometry(1,12,9),material(col),x,y,z);o.scale.set(a,b,c);return o
+ }
+ function segment(a,b,r,c){
+  let v=b.clone().sub(a),o=mesh(new T.CylinderGeometry(r,r,v.length(),16),material(c),...a.clone().lerp(b,.5).toArray());o.quaternion.setFromUnitVectors(V(0,1,0),v.normalize());return o
+ }
+ function path(col,...points){
+  let curve=new T.CurvePath();
+  for(let i=1;i<points.length;i++)curve.add(new T.LineCurve3(V(...points[i-1]),V(...points[i])));
+  let n=Math.ceil(curve.getLength()/.48),dots=[];
+  for(let i=0;i<n;i++){
+   let dot=ball(0,0,0,.052,.052,.052,col);dot.userData.dot=true;dot.material=glow;dot.castShadow=false;dots.push(dot)
+  }
+  routes.push({curve,dots})
+ }
+ const glow=new T.MeshBasicMaterial({color:0xe5ffff});
+ function pipe(col,r,...points){
+  for(let i=1;i<points.length;i++){
+   let a=V(...points[i-1]),b=V(...points[i]);segment(a,b,r/2,col);
+   if(i>1)ball(a.x,a.y,a.z,r*.61,r*.61,r*.61,col)
+  }
+  if((col===blue||col===orange)&&view>=3)path(col,...points)
+ }
 function plant(open){
  box(6.65,-.08,0,2.1,.16,2.5,'abb7bc');
  box(6.65,.8,-1.19,2.1,1.6,.12,'b8c5c6');
@@ -128,10 +200,9 @@ function plant(open){
  pipe(orange,.085,[7.1,1.12,-.28],[7.1,1.12,-1.84],[-5.47,1.12,-1.84],[-5.47,1.12,1]);
  for(let z of [-1,0,1]){
  pipe(orange,.075,[-5.47,1.12,z],[-5,1.12,z]);box(-4.99,1.12,z,.04,.14,.14,metal);box(-4.96,1.12,z,.03,.075,.075,dark)}
- if(view===4)labels.push([[6.35,.42,.38],'Bomba',-24,62],[[7.1,.8,-.28],'Filtro',54,30],[[7.1,1.22,-.28],'Válvula',0,-45]);
+ 
 }
 function scene(){
- camera();
  let cut=view===2,net=view===3,p=view===1?phase:7;
  if(view===4){plant(true);return}
  // El corte deja visible el semivaso posterior.
@@ -184,139 +255,212 @@ function scene(){
  slab(6.995,1.63,0,3.21,.1,5.6,'d6c9b5',2);
  if(!cut){box(6.65,1.694,0,2.1,.028,2.5,'617782');box(6.65,1.714,0,2,.014,2.4,'879da4');box(6.65,1.73,.91,.36,.025,.065,dark)}
  }
- if(view===0)labels.push([[6.65,1.73,0],'Depuradora',12,-62],[[0,1.68,-1.56],'10,00 m',0,-52],[[-5,1.68,0],'3,00 m',-22,-52]);
+ 
  if(net)labels.push([[5.1,1.48,-.88],'Skimmers',0,-45],[[-5,1.12,0],'Impulsión',0,-42]);
  if(cut)labels.push([[0,-.15,0],'Losa',0,50],[[-5.16,.85,0],'Muro',-26,40])
 }
-function draw(){
- if(dirty){scene();base=pix.slice();depth=zbuf.slice();dirty=false}
- else{pix.set(base);zbuf.set(depth)}
- if(view===0||view===2){
- let h=1.5*level;
- if(h>0)box(0,h/2,view===2?-.75:0,10,h,view===2?1.5:3,'069aae',4);
- if(playing){
- pipe('26727f',.075,[-5.8,1.8,-.79],[-4.53,1.8,-.79]);
- for(let i=0;i<32;i++){
- let u=i/32;box(-4.53+u*.44,1.8-(1.8-h)*u*u,-.79,.058,.12,.055,sin(i-t*20)>0?'b1faff':'48cde3')}
- }}
- ctx.putImageData(frame,0,0);
- let ratio=W/canvas.clientWidth;
- ctx.save();ctx.scale(ratio,ratio);ctx.font='bold 12px Arial';ctx.textAlign='center';
- for(let [pt,txt,dx,dy] of labels){
- let [x,y]=project(pt);x/=ratio;y/=ratio;
- let w=ctx.measureText(txt).width+22,X=max(w/2,min(W/ratio-w/2,x+dx)),Y=max(15,min(H/ratio-15,y+dy));
- if(x<0||x>W/ratio||y<0||y>H/ratio)continue;
- ctx.strokeStyle='#28555e';ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(X,Y);ctx.stroke();ctx.fillStyle='#153943';ctx.beginPath();ctx.arc(x,y,3,0,7);ctx.fill();ctx.beginPath();ctx.roundRect(X-w/2,Y-13,w,26,6);ctx.fill();ctx.fillStyle='white';ctx.fillText(txt,X,Y+4)
- }ctx.restore();motion()
-}
-// Trazos superpuestos en la proyección 3D. La línea de lavado permanece inactiva.
-function motion(){
- ink.clearRect(0,0,W,H);
- if(!running||view===1)return;
- let d=W/canvas.clientWidth;
- function trace(color,points,width,alpha=1){
-  ink.beginPath();
-  points.forEach((point,i)=>{
-   let [x,y]=project(point);
-   if(i)ink.lineTo(x,y);else ink.moveTo(x,y)
-  });
-  ink.globalAlpha=alpha;ink.strokeStyle='#'+color;ink.lineWidth=width*d;
-  ink.setLineDash([]);ink.stroke();
-  ink.strokeStyle='white';ink.lineWidth=width*d*.46;
-  ink.setLineDash([6*d,16*d]);ink.lineDashOffset=-clock*42*d;ink.stroke()
+ function garden(){
+  // Terraza de madera, maceteros y dos tumbonas.
+  box(1.25,.44,-4,14.7,2.4,2.4,'98765a',3);
+  for(let i=0;i<16;i++)box(1.25,1.66,-2.875-i*.15,14.7,.06,.144,['bd875d','c68f65','b98159'][i%3]);
+  for(let x of [-1.6,.1]){
+   for(let dx of [-.33,.33])for(let dz of [-.75,.75])box(x+dx,1.84,-3.85+dz,.07,.29,.07,'674b38');
+   box(x,1.99,-3.85,.88,.09,2,'97643e');box(x,2.1,-3.54,.84,.14,1.35,'fff8e4');
+   box(x,2.25,-4.52,.84,.15,.77,'fff8e4').rotation.x=.42;
+   box(x,2.42,-4.65,.68,.13,.24,'b1d5cd').rotation.x=.42;
+   box(x,2.184,-3.2,.83,.03,.35,'3b9389');
+  }
+  drum(-.75,1.69,-3.92,.1,.44,'8c6542');drum(-.75,2.13,-3.92,.29,.05,'f5ead5');
+  for(let x of [-4.6,3.8,7.25]){
+   drum(x,1.69,-4.38,.38,.72,'c48761',.53);drum(x,2.38,-4.38,.5,.04,'493728');
+   for(let i=0;i<30;i++){
+    let a=i*2.4,b=rand()*.95+.1,l=.38+rand()*.43;
+    let v=V(sin(a)*sin(b),cos(b),cos(a)*sin(b));
+    let leaf=ball(x+v.x*l,2.4+v.y*l,-4.38+v.z*l,.105,l,.045,['41664a','66835a','718f64','34583e'][i%4]);
+    leaf.quaternion.setFromUnitVectors(V(0,1,0),v)
+   }
+  }
+  let x=1.98,z=-4.15;
+  drum(x,1.7,z,.32,.08,'806e58');drum(x,1.7,z,.032,2.48,'a77853');
+  let shade=mesh(new T.ConeGeometry(1.32,.52,12,1,true),material('fff3d4'),x,3.91,z);shade.material.side=T.DoubleSide;
+  for(let i=0;i<12;i++)segment(V(x,4.14,z),V(x+1.32*cos(i*PI/6),3.64,z+1.32*sin(i*PI/6)),.013,'c6a575')
  }
- ink.save();ink.lineCap='round';
- if(view===3||view===4){
-  for(let [color,path] of routes)trace(color,path,view===4?8:5);
+ const uniforms={clock:{value:0},darkness:{value:0},pump:{value:0}};
+ const aqua=new T.ShaderMaterial({uniforms,transparent:true,side:T.DoubleSide,depthWrite:false,
+ vertexShader:`
+ uniform float clock; varying vec3 pos;
+ void main(){
+  vec3 p=position;
+  p.z+=.006*sin(p.x*7.+clock*2.)*cos(p.y*9.+clock);
+  vec4 w=modelMatrix*vec4(p,1.);pos=w.xyz;gl_Position=projectionMatrix*viewMatrix*w;
+ }`,
+ fragmentShader:`
+ varying vec3 pos;uniform float clock,darkness,pump;
+ float ripple(vec2 p){
+  float t=clock*.83;
+  return sin(p.x*6.+t+sin(7.*p.y+t))+.6*sin(14.*p.y-t+cos(p.x*8.-t))+.35*sin(dot(p,vec2(23.,17.))+2.*t);
+ }
+ void main(){
+  vec2 p=pos.xz;
+  float n=ripple(p);
+  vec3 norm=normalize(vec3((n-ripple(p+vec2(.02,0.)))*.38,1.,(n-ripple(p+vec2(0.,.02)))*.38));
+  vec3 eye=normalize(cameraPosition-pos);
+  float fres=pow(1.-clamp(dot(norm,eye),0.,1.),3.);
+  vec3 col=mix(vec3(.015,.66,.72),vec3(.01,.26,.38),darkness);
+  float edge=min(5.-abs(p.x),1.5-abs(p.y));
+  col*=.67+.33*smoothstep(0.,.6,edge);
+  col+=.045*n+.12*pow(1.-abs(sin(n*1.5)),5.);
+  col=mix(col,vec3(.81,.98,1.),fres*.76);
+  col+=vec3(.9,.95,1.)*pow(max(0.,dot(reflect(-eye,norm),normalize(vec3(-.4,.74,-.55)))),75.)*.8;
+  for(int i=-1;i<=1;i++){
+   vec2 v=p-vec2(-4.95,float(i));
+   col+=pump*.19*exp(-2.*length(v))*max(0.,sin(length(v)*37.-clock*7.));
+   col+=darkness*vec3(.05,.72,.8)*exp(-1.65*distance(p,vec2(float(i)*3.,-1.42)));
+  }
+  gl_FragColor=vec4(col,.64+fres*.2);
+ }`});
+ const sideMat=new T.MeshBasicMaterial({color:0x00bcd3,transparent:true,opacity:.45,side:T.DoubleSide,depthWrite:false});
+ function hydraulic(){
+  if(view===0||view===2){
+   let cut=view===2;
+   water=mesh(new T.PlaneGeometry(10,cut?1.5:3,gl?110:14,gl?36:6),aqua,0,1.5,cut?-.75:0);water.rotation.x=-PI/2;water.castShadow=false;
+   if(cut){side=mesh(new T.PlaneGeometry(10,1),sideMat,0,.75,0);side.castShadow=false}
+   pipe(metal,.075,[-5.58,1.68,-.74],[-5.58,1.92,-.74],[-4.42,1.92,-.74],[-4.42,1.84,-.74]);
+   stream=mesh(new T.CylinderGeometry(.035,.06,1,14),material('92eeff'),-4.42,1,-.74);
+   for(let x of [-3,0,3]){
+    let point=new T.PointLight(0x33eeff,0,4);point.position.set(x,1.13,-1.15);group.add(point);lights.push(point);
+    ball(x,1.05,-1.48,.105,.105,.035,metal).material=glow
+   }
+  }
+  if(view===3||view===0||view===2){
+   for(let z of [-1,0,1])if(view!==2||z<=0)path(blue,[-4.92,1.12,z],[-4.4,1.41,z],[-3.4,1.48,z*.9]);
+   for(let z of [-.88,.88])if(view!==2||z<0)path(blue,[3.2,1.47,z*.7],[4.96,1.48,z])
+  }
   if(view===4){
-   // Esquema interno del filtro, bajada por el lecho y salida central.
-   trace('075a65',[[7.1,1.12,-.28],[6.88,.93,-.28],[6.88,.28,-.28],[7.1,.22,-.28]],9);
-   trace(orange,[[7.1,.22,-.28],[7.1,1.12,-.28]],8)
+   path(blue,[7.1,1.12,-.28],[6.88,.85,-.28],[6.88,.27,-.28],[7.1,.22,-.28],[7.1,1.12,-.28]);
+   let gauge=drum(7.1,1.21,-.12,.106,.045,metal);gauge.rotation.x=PI/2;
+   segment(V(7.1,1.23,-.09),V(7.145,1.28,-.09),.009,'cf482e')
   }
  }
- if(view!==4){
-  let h=view===3?1.12:1.52;
-  for(let z of [-1,0,1]){
-   if(view===2&&z>0)continue;
-   trace('008d99',[[-4.95,h,z],[-3.8,h,z],[-2.2,h,z*.86]],5,.85)
+ const pages=[
+ ['Conjunto','Piscina de obra','10 × 3 m   ·   Fondo plano   ·   45.000 litros'],
+ ['Construcción','Fases de obra',''],
+ ['Sección','Corte longitudinal','Losa, muros, impermeabilización y mosaico.'],
+ ['Circuito','Recirculación','Dos skimmers y tres boquillas de retorno.'],
+ ['Depuradora','Sala técnica','Prefiltro, bomba y filtro en arqueta enterrada.']
+ ];
+ const phases=['Excavación','Grava y hormigón de limpieza','Armaduras','Losa y muros','Instalación hidráulica','Impermeabilización','Mosaico y coronación','Terraza y registro'];
+ function rebuild(){
+  if(group){
+   root.remove(group);group.traverse(o=>{if(o.geometry)o.geometry.dispose()})
   }
-  for(let z of [-.88,.88]){
-   if(view===2&&z>0)continue;
-   trace(blue,[[3.1,h,z*.7],[4.2,h,z],[4.96,1.48,z]],5,.85)
-  }
+  group=new T.Group();root.add(group);labels=[];routes=[];lights=[];water=side=stream=null;seed=7;
+  scene();if(view===0)garden();hydraulic();
+  if(view===1)labels=[];
+  if(view===0)labels=[[[6.65,1.74,0],'Depuradora']];
+  if(view===4){
+    for(let o of group.children)if(o.geometry?.type==='CylinderGeometry'&&o.position.x===7.1&&o.position.y<1.04){
+     o.material=filterShell
+    }
+   }
+  if(view===4)labels=[[[6.3,.57,.38],'Bomba'],[[7.1,1.29,-.28],'Filtro']];
+  $('tags').replaceChildren();
+  for(let [pt,txt] of labels){let el=document.createElement('span');el.className='tag';el.textContent=txt;$('tags').append(el)}
+  // Plano que recoge la sombra sin ocultar el fondo de la interfaz.
+  let shadow=mesh(new T.PlaneGeometry(view===4?6:23,view===4?5:18,16,16),shadowMat,view===4?6.65:0,view===4?-.17:-.79,0);shadow.rotation.x=-PI/2;shadow.castShadow=false;
+  renderer.shadowMap.needsUpdate=true
  }
- ink.restore()
+ const filterShell=new T.MeshStandardMaterial({color:0x138a82,transparent:true,opacity:.58,depthWrite:false});
+ const shadowMat=new T.ShadowMaterial({opacity:.19});
+ function resize(){
+  let w=max(1,stage.clientWidth),h=max(1,stage.clientHeight);camera.aspect=w/h;camera.updateProjectionMatrix();renderer.setPixelRatio(min(devicePixelRatio,1.65));renderer.setSize(w,h,false)
+ }
+ const target=V(),eye=V();
+ function position(){
+  let close=view===4,wide=stage.clientWidth>680;
+  let r=(close?2.45:view===0?9.8:8.8)/Math.tan(camera.fov*PI/360)/zoom;
+  r*=max(1/camera.aspect,close?.95:view===0?.81:.66);
+  target.set(close?6.65:1.25,close?.74:view===0?1.24:.77,view===0?-1.15:0);
+  camera.position.copy(target).add(eye.set(sin(angle)*cos(tilt),sin(tilt),cos(angle)*cos(tilt)).multiplyScalar(r));
+  camera.lookAt(target);camera.updateMatrixWorld();
+  camera.projectionMatrix.elements[9]=wide?.035:.09;
+  labels.forEach(([p],i)=>{
+   let v=V(...p).project(camera),el=$('tags').children[i];el.style.left=(v.x+1)*50+'%';el.style.top='calc('+(1-v.y)*50+'% - 22px)';el.hidden=!markers||v.z>1
+  })
+ }
+ function reset(){angle=[.45,.44,.17,.35,-.53][view];tilt=[.66,.72,.32,1.01,.57][view];zoom=1;rotate(false)}
+ function rotate(v){spin=v;$('tour').classList.toggle('on',v)}
+ function choose(i){
+  view=i;if(i===1){playing=running=false}
+  $('number').textContent='0'+(i+1)+' / 05   ·   '+pages[i][0];$('heading').textContent=pages[i][1];$('desc').textContent=pages[i][2];$('steps').hidden=i!==1;
+  $('key').textContent=i>=3?'Azul · Aspiración   /   Naranja · Retorno':i===2?'Se muestra medio vaso':'Arrastra para girar · Zoom con rueda o dos dedos';
+  [...$('tabs').children].forEach((el,j)=>el.classList.toggle('on',i===j));reset();rebuild();panel()
+ }
+ function fmt(n){return n.toFixed(1).replace('.',',')}
+ function duration(h){let m=Math.ceil(h*60-1e-8);return Math.floor(m/60)+' h '+(m%60)+' min'}
+ function panel(){
+  $('volume').textContent=Math.round(45000*level).toLocaleString('es-ES')+' L';
+  $('level').value=level*1000;$('pct').textContent=fmt(level*100)+' %';
+  $('time').textContent=(level*1.5).toFixed(2).replace('.',',')+' m · '+(level===1?'Vaso lleno':duration(45*(1-level)/parseFloat($('flow').value))+' restantes');
+  $('play').textContent=playing?'Ⅱ Pausar':level===1?'▶ Ver llenado':'▶ Llenar';
+  $('pump').disabled=level<1||playing;
+  $('pump').textContent=running?'■ Parar bomba':processed?'▶ Reanudar':'▶ Arrancar depuradora';
+  $('status').textContent='Filtro · '+(running?'Activo':level<1?'Sin nivel':'Parado');
+  $('amount').textContent=fmt(processed)+' m³';
+  $('meter').value=min(45,processed);
+  $('detail').textContent=level<1?'Llena el vaso al 100 %':processed>=45?'45 m³ recirculados':duration((45-processed)/parseFloat($('rate').value))+' para 45 m³';
+ }
+ function setLevel(v){
+  level=v;if(v<1){processed=0;running=false}
+  if(view!==0&&view!==2)choose(2);panel()
+ }
+ $('play').onclick=()=>{if(level===1)setLevel(0);if(view!==0&&view!==2)choose(2);playing=!playing;panel()};
+ $('empty').onclick=()=>{playing=false;setLevel(0)};
+ $('level').oninput=e=>{playing=false;setLevel(+e.target.value/1000)};
+ $('pump').onclick=()=>{if(level<1||playing)return;running=!running;if(running&&view<3)choose(3);panel()};
+ $('flow').onchange=$('rate').onchange=panel;
+ $('light').onclick=()=>{night=!night;document.body.classList.toggle('dark',night);$('light').textContent=night?'☀ Día':'☾ Noche';sun.intensity=night?.36:2.1;sky.intensity=night?.44:1.8;sun.color.set(night?0x9abaff:0xffefd4);uniforms.darkness.value=+night};
+ $('tour').onclick=()=>rotate(!spin);$('top').onclick=()=>{rotate(false);angle=0;tilt=PI/2-.001};
+ $('mark').onclick=()=>markers=!markers;$('reset').onclick=reset;
+ function scale(f){zoom=min(4,max(.55,zoom*f))}
+ $('plus').onclick=()=>scale(1.2);$('minus').onclick=()=>scale(1/1.2);
+ canvas.onwheel=e=>{e.preventDefault();scale(Math.exp(-e.deltaY*.0012))};
+ const touches=new Map(),dist=()=>{let [a,b]=touches.values();return Math.hypot(a.x-b.x,a.y-b.y)||1};
+ canvas.onpointerdown=e=>{rotate(false);canvas.setPointerCapture(e.pointerId);touches.set(e.pointerId,e)};
+ canvas.onlostpointercapture=e=>touches.delete(e.pointerId);
+ canvas.onpointermove=e=>{
+  let p=touches.get(e.pointerId);if(!p)return;
+  if(touches.size===2){let old=dist();touches.set(e.pointerId,e);scale(dist()/old)}
+  else{angle-=(e.x-p.x)*.008;tilt=min(1.57,max(.04,tilt+(e.y-p.y)*.008));touches.set(e.pointerId,e)}
+ };
+ pages.forEach(([name],i)=>{let b=document.createElement('button');b.textContent=name;b.onclick=()=>choose(i);$('tabs').append(b)});
+ phases.forEach((name,i)=>$('steps').add(new Option((i+1)+' · '+name,i)));$('steps').value=phase;
+ $('steps').onchange=e=>{phase=+e.target.value;rebuild()};
+ 
+ function update(dt){
+  elapsed+=dt;if(spin)angle+=dt*.15;
+  if(playing){level=min(1,level+dt*parseFloat($('flow').value)/45);if(level>=1)playing=false;panel()}
+  if(running){processed+=dt*parseFloat($('rate').value);panel()}
+  uniforms.clock.value=elapsed;uniforms.pump.value=+running;
+  for(let p of lights)p.intensity=night?5:0;
+  if(water){
+   let h=level*1.5;water.visible=h>0;water.position.y=h;
+   if(side){side.visible=h>0;side.scale.y=h;side.position.y=h/2}
+   stream.visible=playing;stream.scale.y=1.84-h;stream.position.y=(1.84+h)/2;
+  }
+  for(let {dots,curve} of routes) dots.forEach((o,i)=>{
+   o.visible=running;if(running)o.position.copy(curve.getPoint((i/dots.length+processed*.11/curve.getLength())%1))
+  });
+  position();renderer.render(root,camera)
+ }
+ resize();choose(0);new ResizeObserver(resize).observe(stage);update(0);$('boot').hidden=true;
+ let last=performance.now();
+ function frame(now){
+  let dt=min(.5,(now-last)/1000);
+  if(dt>=(gl?1/65:1/32)){last=now;update(dt)}
+  requestAnimationFrame(frame)
+ }
+ requestAnimationFrame(frame)
 }
-function panel(){
- let q=parseFloat($('rate').value),ready=level===1&&!playing;
- $('pump').disabled=!ready;
- $('pump').className=running?'running':'';
- $('pump').textContent=running?'■ Parar depuradora':processed?'▶ Reanudar depuradora':'▶ Arrancar depuradora';
- let state=running?'En marcha':ready?'Parada':'Sin nivel';
- if($('status').textContent!==state)$('status').textContent=state;
- $('meter').value=min(45,processed);
- $('meter').hidden=!ready;
- let mins=Math.ceil(max(0,45-processed-1e-8)*60/q);
- $('detail').textContent=!ready?'Completa el llenado al 100 % para arrancar.':processed.toFixed(1).replace('.',',')+' m³ recirculados · '+(mins?floor(mins/60)+' h '+mins%60+' min para 45 m³':'Volumen equivalente alcanzado')+' · 1 s = 1 h';
-}
-function circulate(now){
- if(!running)return;
- let dt=min(.12,(now-previous)/1000);previous=now;
- let q=parseFloat($('rate').value);
- processed+=dt*q;clock+=dt*q/9;
- motion();panel();loop=requestAnimationFrame(circulate)
-}
-function stopPump(reset=false){
- running=false;cancelAnimationFrame(loop);
- if(reset){processed=0;clock=0}
- motion();panel()
-}
-$('pump').onclick=()=>{
- if(running)return stopPump();
- if(level!==1||playing)return;
- running=true;
- if(view!==4&&view!==3)choose(3);
- if(canvas.scrollIntoView&&window.innerWidth<=800)canvas.scrollIntoView({block:"center"});
- previous=performance.now();panel();loop=requestAnimationFrame(circulate)
-};
-$('rate').onchange=panel;
-function info(){
- if(level<1||playing)stopPump(true);else panel();
- let q=parseFloat($('flow').value),minutes=Math.round(2700*(1-level)/q);
- $('time').textContent='Agua '+(1.5*level).toFixed(2).replace('.',',')+' m · Faltan '+floor(minutes/60)+' h '+minutes%60+' min';
- $('pct').textContent=Math.round(level*100)+' %';$('liters').textContent=Math.round(level*45000).toLocaleString('es-ES')+' L';
- $('level').value=level*100;$('play').textContent=playing?'Ⅱ Pausar':level===1?'▶ Ver llenado':'▶ Llenar'
-}
-function refresh(){dirty=true;draw();info()}
-function home(){yaw=view===2?.18:view===4?-.48:.48;pitch=view===2?.36:view===3?.94:.68;zoom=1;refresh()}
-function choose(i){
- playing=false;view=i;if(i===1)stopPump();
- [...$('views').children].forEach((b,j)=>b.className=i===j?'active':'');
- $('num').textContent='Vista 0'+(i+1)+' / 05';$('title').textContent=views[i][1];
- $('steps').style.display=i===1?'block':'none';$('desc').textContent=i===1?phases[phase][1]:views[i][2];
- $('legend').innerHTML=views[i][3].split('|').filter(Boolean).map(s=>'<i style="background:#'+s.slice(0,6)+'"></i>'+s.slice(7)+'<br>').join('');
- home()
-}
-views.forEach(([name],i)=>{let b=document.createElement('button');b.textContent=name;b.onclick=()=>choose(i);$('views').append(b)});
-phases.forEach(([name],i)=>$('steps').add(new Option((i+1)+' · '+name,i)));$('steps').value=phase;
-$('steps').onchange=e=>{phase=+e.target.value;choose(1)};
-function water(){if(view!==0&&view!==2)choose(2)}
-$('level').oninput=e=>{let v=+e.target.value;water();playing=false;level=v/100;info();draw()};
-$('flow').onchange=info;
-$('empty').onclick=()=>{water();playing=false;level=0;info();draw()};
-function tick(now){
- if(!playing)return;
- let dt=min(.12,(now-last)/1000);last=now;t+=dt;level=min(1,level+dt*parseFloat($('flow').value)/45);
- if(level>=1)playing=false;info();draw();if(playing)requestAnimationFrame(tick)
-}
-$('play').onclick=()=>{water();if(level>=1){level=0;stopPump(true)}playing=!playing;info();if(playing){last=performance.now();requestAnimationFrame(tick)}else draw()};
-$('home').onclick=home;$('topview').onclick=()=>{yaw=0;pitch=PI/2;refresh()};
-function scale(f){zoom=min(4,max(.55,zoom*f));refresh()}
-$('plus').onclick=()=>scale(1.2);$('minus').onclick=()=>scale(1/1.2);
-canvas.onwheel=e=>{e.preventDefault();scale(Math.exp(-e.deltaY*.0015))};
-let drag;
-canvas.onpointerdown=e=>{canvas.setPointerCapture(e.pointerId);drag=[e.clientX,e.clientY,yaw,pitch]};
-canvas.onpointermove=e=>{if(drag){yaw=drag[2]-(e.clientX-drag[0])*.009;pitch=max(.05,min(PI/2,drag[3]+(e.clientY-drag[1])*.009));refresh()}};
-canvas.onlostpointercapture=()=>drag=null;
-window.onresize=refresh;choose(0)
+start().catch(e=>{console.error(e);$('msg').textContent='No se pudo iniciar Three.js';$('boot').hidden=false});
 </script></html>
