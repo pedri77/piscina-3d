@@ -46,7 +46,7 @@ async function start(){
    let geo=obj.geometry,pos=geo.attributes.position,uv=geo.attributes.uv,mat=obj.material;
    let points=[],tex=mat.map,kind=mat.userData.kind||0,idx=geo.index.array;
    let width=lightPass?768:W,height=lightPass?768:H,buf=lightPass?shadow:z;
-   let rgb=mat.color.getHex(),R=rgb>>16,G=rgb>>8&255,B=rgb&255,wet=mat===aqua||mat===sideMat;
+   let rgb=mat.color?.getHex()??0,R=rgb>>16,G=rgb>>8&255,B=rgb&255,wet=mat===aqua||mat===sideMat;
    for(let j=0;j<pos.count;j++){
     let world=V().fromBufferAttribute(pos,j).applyMatrix4(obj.matrixWorld),{x,y,z}=world;
     let a=384+(x+y*6/11)*36,b=384+(z-y*5/11)*36;
