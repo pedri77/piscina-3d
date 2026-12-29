@@ -32,8 +32,87 @@ footer{margin:0 3% 12px;border-radius:23px;padding:19px 24px;box-shadow:0 14px 3
 const $=id=>document.getElementById(id);
 async function start(){
  const T=await import('https://cdn.jsdelivr.net/npm/three@0.160.1/build/three.module.js').catch(()=>import('https://unpkg.com/three@0.160.1/build/three.module.js'));
- const canvas=$('world'),stage=$('stage'),renderer=new T.WebGLRenderer({canvas,antialias:true,alpha:true});
- renderer.shadowMap.enabled=true;renderer.shadowMap.type=T.PCFSoftShadowMap;
+ const canvas=$('world'),stage=$('stage'),gl=canvas.getContext('webgl2',{antialias:true,alpha:true}),renderer=gl?new T.WebGLRenderer({canvas,context:gl,antialias:true,alpha:true}):software();
+ if(!gl)$('note').prepend('Three.js · Modo compatible · ');
+ // Rasterizador compatible con la misma escena de Three.js en equipos sin WebGL.
+ function software(){
+  let ctx=canvas.getContext('2d'),W,H,frame,pixels,base,z,depth,previous='',shadow=new Float32Array(768*768),oldGroup;
+  function setSize(w,h){
+   let ratio=Math.min(devicePixelRatio,1.5,Math.sqrt(1050000/(w*h)));
+   W=canvas.width=Math.floor(w*ratio);H=canvas.height=Math.floor(h*ratio);
+   frame=ctx.createImageData(W,H);pixels=new Uint32Array(frame.data.buffer);z=new Float32Array(W*H);previous=''
+  }
+  function paint(obj,lightPass){
+   let geo=obj.geometry,pos=geo.attributes.position,uv=geo.attributes.uv,mat=obj.material;
+   let points=[],tex=mat.map,kind=mat.userData.kind||0,idx=geo.index.array;
+   let width=lightPass?768:W,height=lightPass?768:H,buf=lightPass?shadow:z;
+   let rgb=mat.color.getHex(),R=rgb>>16,G=rgb>>8&255,B=rgb&255,wet=mat===aqua||mat===sideMat;
+   for(let j=0;j<pos.count;j++){
+    let world=V().fromBufferAttribute(pos,j).applyMatrix4(obj.matrixWorld),{x,y,z}=world;
+    let a=384+(x+y*6/11)*36,b=384+(z-y*5/11)*36;
+    let p=lightPass?null:world.clone().project(camera);
+    points.push({x:lightPass?a:(1+p.x)*W/2,y:lightPass?b:(1-p.y)*H/2,d:lightPass?y:-p.z,a,b,X:x,Y:y,Z:z,u:uv.getX(j),v:uv.getY(j)})
+   }
+   for(let j=0;j<idx.length;j+=3){
+    let A=points[idx[j]],B1=points[idx[j+1]],C=points[idx[j+2]];
+    let U=B1.x-A.x,V1=B1.y-A.y,M=C.x-A.x,N=C.y-A.y,D=U*N-M*V1;
+    if(abs(D)<.001||(!lightPass&&(A.d>1||B1.d>1||C.d>1||D>0&&mat.side!==T.DoubleSide)))continue;
+    let left=max(0,Math.ceil(min(A.x,B1.x,C.x))),right=min(width-1,Math.floor(max(A.x,B1.x,C.x))),bottom=min(height-1,Math.floor(max(A.y,B1.y,C.y)));
+    let normal=V(B1.X-A.X,B1.Y-A.Y,B1.Z-A.Z).cross(V(C.X-A.X,C.Y-A.Y,C.Z-A.Z)).normalize();
+    let sunlit=max(0,(-6*normal.x+11*normal.y+5*normal.z)/13.5);
+    for(let y=max(0,Math.ceil(min(A.y,B1.y,C.y)));y<=bottom;y++)for(let x=left,k=left+y*width;x<=right;x++,k++){
+     let f=((x-A.x)*N-(y-A.y)*M)/D,g=((y-A.y)*U-(x-A.x)*V1)/D,h=1-f-g;
+     if(f<-.00001||g<-.00001||h<-.00001)continue;
+     let d=A.d*h+B1.d*f+C.d*g;if(d<=buf[k])continue;
+     buf[k]=d;if(lightPass)continue;
+     let Y=A.Y*h+B1.Y*f+C.Y*g,X=A.X*h+B1.X*f+C.X*g,Z=A.Z*h+B1.Z*f+C.Z*g;
+     if(wet){
+      let t=elapsed*.87,m=sin(8*X+sin(11*Z+t)+t)+.67*sin(16*Z-t+cos(X*9+t))+.26*sin(28*X+25*Z+t);
+      let shine=22*m+35*Math.pow(1-abs(sin(m*1.7)),6),old=pixels[k],q=night?.48:1;
+      if(night)shine+=110*Math.exp(-1.5*Math.hypot(X-3*Math.round(X/3),Z+1.43));
+      if(running)shine+=24*sin(Math.hypot(X+5,Z-Math.round(Z))*25-6*t)*Math.exp(-abs(X+5));
+      pixels[k]=0xff000000|min(255,132*q+shine+(old>>16&255)*.33)<<16|min(255,118*q+shine+(old>>8&255)*.33)<<8|max(0,shine*.48+(old&255)*.25);
+      continue
+     }
+     let a=Math.round(A.a*h+B1.a*f+C.a*g),b=Math.round(A.b*h+B1.b*f+C.b*g),sh=shadow[a+b*768]-Y>.065;
+     if(mat===shadowMat){pixels[k]=sh?0x35222e17:0;continue}
+     let brightness=.63+.12*normal.y+(sh?0:.32*sunlit);
+     if(tex){
+      let u=A.u*h+B1.u*f+C.u*g,v=A.v*h+B1.v*f+C.v*g,n=kind===1?10:2;
+      brightness*=1+(((x*133^y*17^x*y*13)&255)/255-.5)*(kind===3?.24:.055);
+      if(kind!==3){
+       brightness*=1-.045*abs(sin(Math.floor(u*n)*37+Math.floor(v*n)*71));
+       if(u*n%1<.026||v*n%1<.026)brightness*=kind===1?1.15:.77
+      }
+     }
+     let lamp=night&&kind===1?100*Math.exp(-1.3*Math.hypot(X-3*Math.round(X/3),Z+1.4)):0;
+     if(night)brightness*=.47;
+     pixels[k]=mat===glow?0xfffffffa:0xff000000|min(255,B*brightness*(night?1.42:1)+lamp)<<16|min(255,G*brightness*(night?1.16:1)+lamp)<<8|min(255,R*brightness)
+    }
+   }
+  }
+  function render(){
+   group.updateMatrixWorld();let key=[angle,tilt,zoom,night,W,H].join();
+   let stat=o=>o.geometry&&o!==water&&o!==side&&o!==stream&&!o.userData.dot;
+   if(oldGroup!==group){
+    shadow.fill(-100);group.children.forEach(o=>{if(stat(o)&&o.castShadow)paint(o,true)});oldGroup=group;previous=''
+   }
+   if(previous!==key){
+    z.fill(-2);pixels.fill(0);group.children.forEach(o=>{if(stat(o))paint(o,false)});base=pixels.slice();depth=z.slice();previous=key
+   }else{pixels.set(base);z.set(depth)}
+   if(stream?.visible)paint(stream,false);
+   if(water?.visible)paint(water,false);
+   if(side?.visible)paint(side,false);
+   ctx.putImageData(frame,0,0);
+   if(running)for(let {dots} of routes)for(let dot of dots){
+    let p=dot.position.clone().project(camera);
+    ctx.beginPath();ctx.arc((p.x+1)*W/2,(1-p.y)*H/2,max(2,W*.0028),0,PI*2);ctx.fillStyle='#edffff';ctx.strokeStyle='#2aa9ae';ctx.fill();ctx.stroke()
+   }
+  }
+  return {setSize,render,setPixelRatio(){},shadowMap:{}}
+ }
+
+ renderer.shadowMap.autoUpdate=false;renderer.shadowMap.enabled=true;renderer.shadowMap.type=T.PCFSoftShadowMap;
  const root=new T.Scene(),camera=new T.PerspectiveCamera(33,1,.05,160),V=(...v)=>new T.Vector3(...v),sun=new T.DirectionalLight(0xffefd4,2.1),sky=new T.HemisphereLight(0xe9f7ff,0xd3c3b0,1.8);
  sun.position.set(-6,11,5);sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);
  Object.assign(sun.shadow.camera,{left:-11,right:11,bottom:-11,top:11,near:.1,far:35});sun.shadow.normalBias=.018;sun.shadow.bias=-.00015;root.add(sun,sky);
@@ -55,7 +134,7 @@ async function start(){
     if(kind!==3){g.strokeStyle=kind===1?'#ffffffbb':'#63584588';g.lineWidth=kind===1?2:1.8;g.strokeRect(x,y,sz,sz)}
    }
    for(let i=0;i<32000;i++){g.fillStyle='rgba(60,40,18,'+rand()*(kind===3?.48:.12)+')';g.fillRect(rand()*512,rand()*512,rand()*3,rand()*3)}
-   mat.map=new T.CanvasTexture(c);mat.map.wrapS=mat.map.wrapT=T.RepeatWrapping;mat.map.colorSpace=T.SRGBColorSpace;
+   mat.userData.kind=kind;mat.map=new T.CanvasTexture(c);mat.map.wrapS=mat.map.wrapT=T.RepeatWrapping;mat.map.colorSpace=T.SRGBColorSpace;
   }
   cache.set(key,mat);return mat
  }
@@ -79,7 +158,7 @@ async function start(){
   for(let i=1;i<points.length;i++)curve.add(new T.LineCurve3(V(...points[i-1]),V(...points[i])));
   let n=Math.ceil(curve.getLength()/.48),dots=[];
   for(let i=0;i<n;i++){
-   let dot=ball(0,0,0,.052,.052,.052,col);dot.material=glow;dot.castShadow=false;dots.push(dot)
+   let dot=ball(0,0,0,.052,.052,.052,col);dot.userData.dot=true;dot.material=glow;dot.castShadow=false;dots.push(dot)
   }
   routes.push({curve,dots})
  }
@@ -240,8 +319,9 @@ function scene(){
  function hydraulic(){
   if(view===0||view===2){
    let cut=view===2;
-   water=mesh(new T.PlaneGeometry(10,cut?1.5:3,110,36),aqua,0,1.5,cut?-.75:0);water.rotation.x=-PI/2;water.castShadow=false;
+   water=mesh(new T.PlaneGeometry(10,cut?1.5:3,gl?110:14,gl?36:6),aqua,0,1.5,cut?-.75:0);water.rotation.x=-PI/2;water.castShadow=false;
    if(cut){side=mesh(new T.PlaneGeometry(10,1),sideMat,0,.75,0);side.castShadow=false}
+   pipe(metal,.075,[-5.58,1.68,-.74],[-5.58,1.92,-.74],[-4.42,1.92,-.74],[-4.42,1.84,-.74]);
    stream=mesh(new T.CylinderGeometry(.035,.06,1,14),material('92eeff'),-4.42,1,-.74);
    for(let x of [-3,0,3]){
     let point=new T.PointLight(0x33eeff,0,4);point.position.set(x,1.13,-1.15);group.add(point);lights.push(point);
@@ -274,6 +354,11 @@ function scene(){
   scene();if(view===0)garden();hydraulic();
   if(view===1)labels=[];
   if(view===0)labels=[[[6.65,1.74,0],'Depuradora']];
+  if(view===4){
+    for(let o of group.children)if(o.geometry?.type==='CylinderGeometry'&&o.position.x===7.1&&o.position.y<1.04){
+     o.material=filterShell
+    }
+   }
   if(view===4)labels=[[[6.3,.57,.38],'Bomba'],[[7.1,1.29,-.28],'Filtro']];
   $('tags').replaceChildren();
   for(let [pt,txt] of labels){let el=document.createElement('span');el.className='tag';el.textContent=txt;$('tags').append(el)}
@@ -281,6 +366,7 @@ function scene(){
   let shadow=mesh(new T.PlaneGeometry(80,80),shadowMat,0,view===4?-.17:-.79,0);shadow.rotation.x=-PI/2;shadow.castShadow=false;
   renderer.shadowMap.needsUpdate=true
  }
+ const filterShell=new T.MeshStandardMaterial({color:0x138a82,transparent:true,opacity:.58,depthWrite:false});
  const shadowMat=new T.ShadowMaterial({opacity:.16});
  function resize(){
   let w=stage.clientWidth,h=stage.clientHeight;camera.aspect=w/h;camera.updateProjectionMatrix();renderer.setPixelRatio(min(devicePixelRatio,1.65));renderer.setSize(w,h,false)
@@ -346,7 +432,7 @@ function scene(){
  pages.forEach(([name],i)=>{let b=document.createElement('button');b.textContent=name;b.onclick=()=>choose(i);$('tabs').append(b)});
  phases.forEach((name,i)=>$('steps').add(new Option((i+1)+' · '+name,i)));$('steps').value=phase;
  $('steps').onchange=e=>{phase=+e.target.value;rebuild()};
- const fillParts=[];
+ 
  function update(dt){
   elapsed+=dt;if(spin)angle+=dt*.15;
   if(playing){level=min(1,level+dt*parseFloat($('flow').value)/45);if(level>=1)playing=false;panel()}
@@ -365,8 +451,8 @@ function scene(){
  }
  resize();choose(0);new ResizeObserver(resize).observe(stage);update(0);$('boot').hidden=true;
  let last=performance.now();
- function frame(now){let dt=min(.25,(now-last)/1000);last=now;update(dt);requestAnimationFrame(frame)}
+ function frame(now){let dt=min(.5,(now-last)/1000);last=now;update(dt);requestAnimationFrame(frame)}
  requestAnimationFrame(frame)
 }
-start().catch(e=>{console.error(e);$('msg').textContent='No se pudo iniciar Three.js';$('boot').hidden=false});
+if(location.hash==="#mobile"){document.body.innerHTML='<iframe width="390" height="844" style="border:0" src="cala.html"></iframe>'}else start().catch(e=>{console.error(e);$('msg').textContent='No se pudo iniciar Three.js';$('boot').hidden=false});
 </script></html>
